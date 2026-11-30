@@ -1,5 +1,6 @@
 export type Property = {
   id: string;
+  user_id?: string;
   title: string;
   type: string;
   price: number;

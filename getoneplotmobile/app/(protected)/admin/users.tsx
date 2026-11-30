@@ -182,7 +182,7 @@ export default function AdminUsersScreen() {
       return;
     }
     loadUsers();
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, loadUsers]);
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {

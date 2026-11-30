@@ -324,6 +324,12 @@ export default function AdminPropertiesScreen() {
             updating={updatingId === item.id}
             onApprove={() => approveProperty(item)}
             onReject={() => openReject(item)}
+            onEdit={() =>
+              router.push({
+                pathname: '/property/manage',
+                params: { id: item.id },
+              })
+            }
             onPress={() => router.push(`/property/${item.id}`)}
           />
         )}
@@ -403,12 +409,14 @@ function PropertyRow({
   updating,
   onApprove,
   onReject,
+  onEdit,
   onPress,
 }: {
   property: AdminProperty;
   updating: boolean;
   onApprove: () => void;
   onReject: () => void;
+  onEdit: () => void;
   onPress: () => void;
 }) {
   const image = property.images?.[0];
@@ -442,6 +450,29 @@ function PropertyRow({
           <Text style={[text.statusText, { color: statusColor }]}>{status}</Text>
         </View>
         <Text style={text.typePill}>{property.type || 'property'}</Text>
+      </View>
+
+      <View style={styles.rowActions}>
+        <Pressable
+          style={[styles.actionButton, styles.viewButton]}
+          onPress={(e) => {
+            e.stopPropagation?.();
+            onPress();
+          }}
+        >
+          <Ionicons name="eye-outline" size={18} color={colors.primary} />
+          <Text style={text.viewText}>View</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.actionButton, styles.editButton]}
+          onPress={(e) => {
+            e.stopPropagation?.();
+            onEdit();
+          }}
+        >
+          <Ionicons name="create-outline" size={18} color={colors.primary} />
+          <Text style={text.editText}>Edit</Text>
+        </Pressable>
       </View>
 
       {status === 'pending' || status === 'rejected' ? (
@@ -578,6 +609,8 @@ const styles = StyleSheet.create<Record<string, ViewStyle>>({
   },
   approveButton: { backgroundColor: '#ecfdf5', borderColor: '#bbf7d0' },
   rejectOutlineButton: { backgroundColor: '#fef2f2', borderColor: '#fecaca' },
+  viewButton: { backgroundColor: colors.surfaceAlt, borderColor: colors.border },
+  editButton: { backgroundColor: '#eef2ff', borderColor: '#c7d2fe' },
   empty: {
     minHeight: 260,
     alignItems: 'center',
@@ -677,6 +710,8 @@ const text = StyleSheet.create<Record<string, TextStyle>>({
   },
   approveText: { color: colors.success, fontSize: fontSize.sm, fontWeight: weights.semibold },
   rejectOutlineText: { color: colors.error, fontSize: fontSize.sm, fontWeight: weights.semibold },
+  viewText: { color: colors.primary, fontSize: fontSize.sm, fontWeight: weights.semibold },
+  editText: { color: colors.primary, fontSize: fontSize.sm, fontWeight: weights.semibold },
   emptyTitle: { color: colors.text, fontSize: fontSize.md, fontWeight: weights.bold },
   emptyMessage: { color: colors.textMuted, fontSize: fontSize.sm, textAlign: 'center' },
   errorText: { color: colors.error, fontSize: fontSize.sm, marginBottom: spacing.md },

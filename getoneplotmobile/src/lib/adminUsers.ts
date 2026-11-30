@@ -62,13 +62,20 @@ async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     console.log("[AdminUsers] GET/POST", url);
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   let res: Response;
   try {
-    res = await fetch(url, init);
-  } catch {
+    res = await fetch(url, { ...init, signal: init.signal ?? controller.signal });
+  } catch (error) {
+    if (error && typeof error === "object" && "name" in error && error.name === "AbortError") {
+      throw new Error(`Admin API timed out at ${origin}. Check that npm run dev:api is running.`);
+    }
     throw new Error(
       `Cannot reach admin API at ${origin}. In getoneplotmobile run: npm run dev:api`,
     );
+  } finally {
+    clearTimeout(timeout);
   }
   const contentType = res.headers.get("content-type") ?? "";
 

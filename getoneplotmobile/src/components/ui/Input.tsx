@@ -1,4 +1,5 @@
 import {
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +16,9 @@ type Props = TextInputProps & {
   error?: string;
   hint?: string;
   icon?: ReactNode;
+  rightIcon?: ReactNode;
+  onRightIconPress?: () => void;
+  rightIconAccessibilityLabel?: string;
   containerStyle?: ViewStyle;
 };
 
@@ -23,6 +27,9 @@ export function Input({
   error,
   hint,
   icon,
+  rightIcon,
+  onRightIconPress,
+  rightIconAccessibilityLabel,
   containerStyle,
   style,
   onFocus,
@@ -76,6 +83,7 @@ export function Input({
             style,
           ]}
           placeholderTextColor={colors.textMuted}
+          showSoftInputOnFocus
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);
@@ -86,6 +94,18 @@ export function Input({
           }}
           {...rest}
         />
+        {rightIcon ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={rightIconAccessibilityLabel}
+            disabled={!onRightIconPress}
+            onPress={onRightIconPress}
+            hitSlop={8}
+            style={styles.rightIcon}
+          >
+            {rightIcon}
+          </Pressable>
+        ) : null}
       </View>
       {(error || hint) && (
         <Text
@@ -118,6 +138,12 @@ const styles = StyleSheet.create({
   },
   icon: {
     paddingLeft: 12,
+  },
+  rightIcon: {
+    paddingHorizontal: 12,
+    minHeight: 52,
+    alignItems: "center",
+    justifyContent: "center",
   },
   input: {
     flex: 1,

@@ -18,9 +18,15 @@ export default function ProtectedLayout() {
   const isAdmin = ["admin", "sysadmin", "chief", "chief_asst"].includes(role);
   const refreshRef = useRef<() => void>(() => {});
 
-  const backButton = (title: string) => (
+  const backButton = (fallback: "/admin" | "/(tabs)/profile" | "/admin/plots") => (
     <Pressable
-      onPress={() => router.back()}
+      onPress={() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace(fallback);
+        }
+      }}
       style={{
         marginLeft: -spacing.sm,
         padding: spacing.sm,
@@ -84,7 +90,7 @@ export default function ProtectedLayout() {
           name="checkout"
           options={{
             title: "Checkout",
-            headerLeft: () => backButton("Cart"),
+            headerLeft: () => backButton("/(tabs)/profile"),
           }}
         />
         <Stack.Screen
@@ -92,7 +98,7 @@ export default function ProtectedLayout() {
           options={{
             title: "Buy Plot",
             presentation: "modal",
-            headerLeft: () => backButton("Back"),
+            headerLeft: () => backButton("/(tabs)/profile"),
           }}
         />
         <Stack.Screen
@@ -100,7 +106,7 @@ export default function ProtectedLayout() {
           options={{
             title: "Reserve Plot",
             presentation: "modal",
-            headerLeft: () => backButton("Back"),
+            headerLeft: () => backButton("/(tabs)/profile"),
           }}
         />
         <Stack.Screen
@@ -115,7 +121,7 @@ export default function ProtectedLayout() {
           name="admin/properties"
           options={{
             title: "Properties Dashboard",
-            headerBackTitle: "Admin",
+            headerLeft: () => backButton("/admin"),
             headerRight: () => profileButton,
             headerShown: isAdmin,
           }}
@@ -124,7 +130,7 @@ export default function ProtectedLayout() {
           name="admin/plots"
           options={{
             title: "Land Sites Dashboard",
-            headerBackTitle: "Admin",
+            headerLeft: () => backButton("/admin"),
             headerRight: () => profileButton,
             headerShown: isAdmin,
           }}
@@ -133,7 +139,7 @@ export default function ProtectedLayout() {
           name="admin/site/[slug]"
           options={{
             title: "Site Plots",
-            headerBackTitle: "Sites",
+            headerLeft: () => backButton("/admin/plots"),
             headerRight: () => profileButton,
             headerShown: isAdmin,
           }}
@@ -142,7 +148,7 @@ export default function ProtectedLayout() {
           name="admin/users"
           options={{
             title: "User Management",
-            headerLeft: () => backButton("Admin"),
+            headerLeft: () => backButton("/admin"),
             headerRight: () => refreshButton,
             headerShown: isAdmin,
           }}

@@ -29,6 +29,7 @@ export function SignUpForm({
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -174,12 +175,21 @@ export function SignUpForm({
             />
             <Input
               label="Password"
-              secureTextEntry
+              secureTextEntry={!showPassword}
               autoComplete="new-password"
               value={password}
               onChangeText={setPassword}
               placeholder="Min. 8 characters"
               icon={<Ionicons name="lock-closed-outline" size={20} color={colors.textMuted} />}
+              rightIcon={
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color={colors.textMuted}
+                />
+              }
+              onRightIconPress={() => setShowPassword((visible) => !visible)}
+              rightIconAccessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
               hint="Use at least 8 characters with letters and numbers."
             />
           </View>
@@ -254,6 +264,7 @@ const viewStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: spacing.lg,
+    marginBottom: spacing.md,
   },
 });
 

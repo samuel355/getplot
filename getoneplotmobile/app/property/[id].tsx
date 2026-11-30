@@ -54,6 +54,8 @@ export default function PropertyDetailScreen() {
 
   const fav = isFavorite(property.id);
   const isOwner = user?.id === property.user_id;
+  const role = (user?.publicMetadata?.role as string) || "";
+  const isPropertyAdmin = role === "admin" || role === "sysadmin";
   const price =
     property.listing_type === "rent" || property.listing_type === "airbnb"
       ? property.rental_price
@@ -349,7 +351,7 @@ export default function PropertyDetailScreen() {
           ) : null}
 
           {/* Owner Actions */}
-          {isOwner && (
+          {(isOwner || isPropertyAdmin) && (
             <View
               style={[
                 styles.ownerSection,

@@ -25,11 +25,13 @@ export async function deleteProperty(propertyId: string) {
 export async function saveProperty(property: Partial<Property>, userId: string) {
   const isEditing = !!property.id;
 
-  const payload = {
+  const payload: Partial<Property> & { updated_at: string } = {
     ...property,
-    user_id: userId,
     updated_at: new Date().toISOString(),
   };
+  if (!isEditing || !property.user_id) {
+    payload.user_id = userId;
+  }
 
   if (isEditing) {
     const { data, error } = await supabase

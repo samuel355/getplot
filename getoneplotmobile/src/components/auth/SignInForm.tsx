@@ -27,6 +27,7 @@ export function SignInForm({ onSwitchToSignUp, showSwitchLink = true, onStepChan
   const [step, setStep] = useState<Step>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{
@@ -155,12 +156,21 @@ export function SignInForm({ onSwitchToSignUp, showSwitchLink = true, onStepChan
         {step !== 'forgot' && (
           <Input
             label={step === 'reset' ? 'New password' : 'Password'}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoComplete={step === 'sign-in' ? 'password' : 'new-password'}
             value={password}
             onChangeText={setPassword}
             placeholder="••••••••"
             icon={<Ionicons name="lock-closed-outline" size={20} color={colors.textMuted} />}
+            rightIcon={
+              <Ionicons
+                name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                size={20}
+                color={colors.textMuted}
+              />
+            }
+            onRightIconPress={() => setShowPassword((visible) => !visible)}
+            rightIconAccessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
           />
         )}
 

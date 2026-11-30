@@ -38,8 +38,8 @@ export function AuthShell({
 
   return (
     <SafeAreaView style={viewStyles.root}>
-      <View style={viewStyles.blobTop} />
-      <View style={viewStyles.blobBottom} />
+      <View pointerEvents="none" style={viewStyles.blobTop} />
+      <View pointerEvents="none" style={viewStyles.blobBottom} />
 
       <KeyboardAvoidingView
         style={viewStyles.flex}

@@ -77,8 +77,6 @@ export function Input({
             {
               color: colors.text,
               paddingVertical: spacing.md,
-              paddingRight: spacing.md,
-              paddingLeft: icon ? spacing.xs : spacing.md,
               fontSize: fontSize.base,
             },
             style,
@@ -133,10 +131,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 4,
     minHeight: 52,
   },
   icon: {
-    paddingLeft: 12,
+    marginRight: 10,
   },
   rightIcon: {
     paddingHorizontal: 12,

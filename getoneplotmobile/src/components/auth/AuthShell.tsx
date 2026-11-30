@@ -46,7 +46,6 @@ export function AuthShell({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          style={viewStyles.flex}
           contentContainerStyle={[
             viewStyles.scroll,
             {
@@ -55,12 +54,13 @@ export function AuthShell({
             },
           ]}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="none"
           showsVerticalScrollIndicator={false}
         >
           {!embedded ? (
             <Pressable
               style={viewStyles.homeButton}
-              onPress={() => router.replace('/(tabs)')}
+              onPress={() => router.replace('/(tabs)/index')}
               android_ripple={{ color: 'rgba(255,255,255,0.12)', borderless: true }}
             >
               <Text style={textStyles.homeButtonText}>Home</Text>

@@ -163,6 +163,8 @@ export default function SitesScreen() {
           onChangeText={setQuery}
           style={[styles.searchInput, { color: colors.text, fontSize: fontSize.md }]}
           returnKeyType="search"
+          showSoftInputOnFocus
+          blurOnSubmit={false}
         />
       </View>
 

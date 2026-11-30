@@ -229,6 +229,7 @@ export default function AdminPropertiesScreen() {
         refreshing={refreshing}
         onRefresh={() => fetchProperties(true)}
         contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="always"
         ListHeaderComponent={
           <>
             <View style={styles.header}>
@@ -253,6 +254,8 @@ export default function AdminPropertiesScreen() {
                 placeholder="Search properties..."
                 placeholderTextColor={colors.textMuted}
                 style={inputStyles.searchInput}
+                showSoftInputOnFocus
+                blurOnSubmit={false}
               />
             </View>
 
@@ -347,6 +350,8 @@ export default function AdminPropertiesScreen() {
               placeholderTextColor={colors.textMuted}
               style={inputStyles.reasonInput}
               multiline
+              showSoftInputOnFocus
+              blurOnSubmit={false}
             />
             <View style={styles.modalActions}>
               <Pressable style={styles.cancelButton} onPress={() => setRejectingProperty(null)}>

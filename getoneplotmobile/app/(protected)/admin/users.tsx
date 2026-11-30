@@ -355,6 +355,7 @@ export default function AdminUsersScreen() {
         renderItem={renderUserCard}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="always"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -401,6 +402,8 @@ export default function AdminUsersScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 clearButtonMode="while-editing"
+                showSoftInputOnFocus
+                blurOnSubmit={false}
               />
               {search.length > 0 ? (
                 <Pressable onPress={() => setSearch("")} hitSlop={8} style={styles.clearBtn}>
@@ -507,6 +510,8 @@ export default function AdminUsersScreen() {
                     placeholder="e.g. asokore_mampong"
                     placeholderTextColor={colors.textMuted}
                     style={styles.areaInput}
+                    showSoftInputOnFocus
+                    blurOnSubmit={false}
                   />
                 </>
               )}

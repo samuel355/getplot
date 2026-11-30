@@ -261,6 +261,7 @@ export default function AdminSitePlotsScreen() {
         onRefresh={() => loadPlots(true)}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="always"
         ListHeaderComponent={
           <>
             <View style={styles.hero}>
@@ -300,6 +301,8 @@ export default function AdminSitePlotsScreen() {
                 placeholder="Search plot, street, client, phone, agent"
                 placeholderTextColor={colors.textMuted}
                 style={styles.searchInput}
+                showSoftInputOnFocus
+                blurOnSubmit={false}
               />
               {query ? (
                 <Pressable onPress={() => setQuery('')} hitSlop={8}>
@@ -516,6 +519,8 @@ function EditModal({
               placeholder="Add internal notes"
               placeholderTextColor={colors.textMuted}
               style={styles.remarks}
+              showSoftInputOnFocus
+              blurOnSubmit={false}
             />
           </ScrollView>
 

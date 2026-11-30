@@ -789,6 +789,8 @@ export function PlotDetailSheet({
                                 style={styles.remarksInput}
                                 placeholder="Add notes"
                                 placeholderTextColor={colors.textMuted}
+                                  showSoftInputOnFocus
+                                  blurOnSubmit={false}
                               />
 
                               <Button

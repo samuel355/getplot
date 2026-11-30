@@ -67,6 +67,11 @@ export default function ProfileScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: false,
+      tabBarStyle: isSignedIn
+        ? undefined
+        : {
+            display: "none",
+          },
     });
   }, [isSignedIn, navigation]);
 

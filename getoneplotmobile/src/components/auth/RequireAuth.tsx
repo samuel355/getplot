@@ -16,18 +16,21 @@ export function RequireAuth({ children }: Props) {
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const isGuestPurchaseFlow =
+    segments.includes('plot') &&
+    (segments.includes('buy') || segments.includes('reserve'));
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (!isSignedIn) {
+    if (!isSignedIn && !isGuestPurchaseFlow) {
       router.replace('/(auth)/sign-in');
     }
-  }, [isLoaded, isSignedIn, router, segments]);
+  }, [isLoaded, isSignedIn, isGuestPurchaseFlow, router, segments]);
 
   // Always render children to avoid conditionally mounting/unmounting the navigation Stack
   // This keeps hook order stable. If the auth state isn't ready or user isn't signed in,
   // show a fullscreen loading overlay while redirecting to sign-in.
-  const showOverlay = !isLoaded || !isSignedIn;
+  const showOverlay = !isLoaded || (!isSignedIn && !isGuestPurchaseFlow);
 
   return (
     <>

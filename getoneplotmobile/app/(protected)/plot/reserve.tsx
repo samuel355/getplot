@@ -185,6 +185,7 @@ export default function ReservePlotScreen() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 40 }}
       >
         <View style={[styles.instructionCard, { backgroundColor: colors.primaryAccent + "16", borderColor: colors.primaryAccent + "45" }]}>

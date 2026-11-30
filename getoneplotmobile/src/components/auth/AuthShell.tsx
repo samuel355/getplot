@@ -46,6 +46,7 @@ export function AuthShell({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          style={viewStyles.flex}
           contentContainerStyle={[
             viewStyles.scroll,
             {

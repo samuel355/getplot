@@ -35,8 +35,7 @@ export function resolveMobileServerOrigin() {
   const hostUri =
     Constants.expoConfig?.hostUri || Constants.manifest2?.extra?.expoClient?.hostUri;
   if (hostUri) {
-    const host = hostUri.split(":")[0];
-    return `http://${host}:8081`;
+    return `http://${hostUri}`;
   }
 
   const appUrl = process.env.EXPO_PUBLIC_APP_URL || process.env.EXPO_PUBLIC_API_URL;

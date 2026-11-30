@@ -8,7 +8,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTheme } from "../../constants/theme";
 
 type Props = TextInputProps & {
@@ -37,8 +37,6 @@ export function Input({
   ...rest
 }: Props) {
   const { colors, spacing, borderRadius, fontSize, fontWeight } = useTheme();
-  const [focused, setFocused] = useState(false);
-
   return (
     <View style={[styles.container, containerStyle]}>
       {label && (
@@ -61,33 +59,29 @@ export function Input({
           styles.inputWrap,
           {
             backgroundColor: colors.surface,
-            borderColor: error ? colors.error : focused ? colors.primaryAccent : colors.border,
+            borderColor: error ? colors.error : colors.border,
             borderRadius: borderRadius.lg,
-            shadowColor: focused ? colors.primaryAccent : "transparent",
-            shadowOpacity: focused ? 0.16 : 0,
-            shadowRadius: 10,
           },
         ]}
       >
         {icon ? <View style={styles.icon}>{icon}</View> : null}
         <TextInput
           {...rest}
+          showSoftInputOnFocus={rest.showSoftInputOnFocus ?? true}
           style={[
             styles.input,
             {
               color: colors.text,
-              paddingVertical: spacing.md,
+              paddingVertical: 10,
               fontSize: fontSize.base,
             },
             style,
           ]}
           placeholderTextColor={colors.textMuted}
           onFocus={(event) => {
-            setFocused(true);
             onFocus?.(event);
           }}
           onBlur={(event) => {
-            setFocused(false);
             onBlur?.(event);
           }}
         />

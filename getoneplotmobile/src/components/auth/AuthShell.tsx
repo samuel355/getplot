@@ -2,8 +2,6 @@ import { Image } from 'expo-image';
 import { Link, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -37,20 +35,20 @@ export function AuthShell({
   const router = useRouter();
 
   return (
-    <SafeAreaView style={viewStyles.root}>
+    <SafeAreaView
+      style={viewStyles.root}
+      edges={embedded ? ['top', 'left', 'right'] : undefined}
+    >
       <View pointerEvents="none" style={viewStyles.blobTop} />
       <View pointerEvents="none" style={viewStyles.blobBottom} />
 
-      <KeyboardAvoidingView
-        style={viewStyles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <View style={viewStyles.flex}>
         <ScrollView
           contentContainerStyle={[
             viewStyles.scroll,
             {
               paddingTop: embedded ? spacing.xl : spacing.lg,
-              paddingBottom: embedded ? spacing.xxxl + 120 : spacing.xxxl,
+              paddingBottom: spacing.xxxl,
             },
           ]}
           keyboardShouldPersistTaps="handled"
@@ -104,20 +102,18 @@ export function AuthShell({
             ) : null}
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
-  },
-  android: { elevation: 12 },
-});
+const cardShadow = {
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 12 },
+  shadowOpacity: 0.2,
+  shadowRadius: 24,
+  elevation: 12,
+};
 
 const viewStyles = StyleSheet.create({
   root: {

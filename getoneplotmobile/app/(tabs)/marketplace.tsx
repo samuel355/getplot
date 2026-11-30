@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   FlatList,
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,7 +14,6 @@ import {
 import { PropertyCard } from "../../src/components/PropertyCard";
 import { FilterModal } from "../../src/components/FilterModal";
 import { Button } from "../../src/components/ui/Button";
-import { Loading } from "../../src/components/ui/Loading";
 import { useTheme } from "../../src/constants/theme";
 import { usePropertyStore } from "../../src/stores/propertyStore";
 import { Ionicons } from "@expo/vector-icons";
@@ -181,8 +181,13 @@ export default function MarketplaceScreen() {
 
       {/* Properties List */}
       {loading && !filteredProperties.length ? (
-        <View style={styles.loadingContainer}>
-          <Loading />
+        <View style={[styles.loadingContainer, { backgroundColor: colors.surface }]}>
+          <View style={styles.loadingRow}>
+            <ActivityIndicator size="small" color={colors.primaryAccent} />
+            <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+              Loading properties…
+            </Text>
+          </View>
         </View>
       ) : (
         <FlatList
@@ -399,6 +404,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  loadingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  loadingText: {
+    fontSize: 14,
+    fontWeight: "600",
   },
   emptyContainer: {
     alignItems: "center",

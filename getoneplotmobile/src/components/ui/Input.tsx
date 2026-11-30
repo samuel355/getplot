@@ -71,6 +71,7 @@ export function Input({
       >
         {icon ? <View style={styles.icon}>{icon}</View> : null}
         <TextInput
+          {...rest}
           style={[
             styles.input,
             {
@@ -83,8 +84,6 @@ export function Input({
             style,
           ]}
           placeholderTextColor={colors.textMuted}
-          showSoftInputOnFocus
-          blurOnSubmit={false}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);
@@ -93,7 +92,6 @@ export function Input({
             setFocused(false);
             onBlur?.(event);
           }}
-          {...rest}
         />
         {rightIcon ? (
           <Pressable

@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Link, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -9,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fontSize, spacing, borderRadius } from '../../constants/theme';
 
 type Props = {
@@ -33,76 +34,77 @@ export function AuthShell({
   embedded = false,
   compact = false,
 }: Props) {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
 
   return (
-    <View style={viewStyles.root}>
+    <SafeAreaView style={viewStyles.root}>
       <View style={viewStyles.blobTop} />
       <View style={viewStyles.blobBottom} />
 
-      <ScrollView
+      <KeyboardAvoidingView
         style={viewStyles.flex}
-        contentContainerStyle={[
-          viewStyles.scroll,
-          {
-            paddingTop: insets.top + (embedded ? spacing.xl : spacing.lg),
-            paddingBottom: insets.bottom + spacing.xxxl,
-          },
-        ]}
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="always"
-        keyboardDismissMode="none"
-        showsVerticalScrollIndicator={false}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {!embedded ? (
-          <Pressable
-            style={viewStyles.homeButton}
-            onPress={() => router.replace('/(tabs)')}
-            android_ripple={{ color: 'rgba(255,255,255,0.12)', borderless: true }}
-          >
-            <Text style={textStyles.homeButtonText}>Home</Text>
-          </Pressable>
-        ) : null}
-
-        <View
-          style={[
-            viewStyles.brandBlock,
-            compact && viewStyles.brandBlockCompact,
-            embedded && viewStyles.brandBlockEmbedded,
+        <ScrollView
+          contentContainerStyle={[
+            viewStyles.scroll,
+            {
+              paddingTop: embedded ? spacing.xl : spacing.lg,
+              paddingBottom: spacing.xxxl,
+            },
           ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View style={[viewStyles.logoRing, compact && viewStyles.logoRingCompact]}>
-            <Image
-              source={require('../../../assets/icon.png')}
-              style={compact ? viewStyles.logoCompact : viewStyles.logo}
-              contentFit="contain"
-            />
-          </View>
-          {!compact ? (
-            <>
-              <Text style={textStyles.brand}>Get One Plot</Text>
-              <Text style={textStyles.tagline}>
-                Where listing of properties and land purchase is made easy
-              </Text>
-            </>
-          ) : null}
-        </View>
-
-        <View style={[viewStyles.card, cardShadow, { marginBottom: spacing.xl }]}>
-          {headerExtra}
-          {title ? <Text style={textStyles.title}>{title}</Text> : null}
-          {subtitle ? <Text style={textStyles.subtitle}>{subtitle}</Text> : null}
-          {children}
-          {footer}
           {!embedded ? (
-            <Link href="/(tabs)">
-              <Text style={textStyles.guestText}>Continue browsing as guest →</Text>
-            </Link>
+            <Pressable
+              style={viewStyles.homeButton}
+              onPress={() => router.replace('/(tabs)')}
+              android_ripple={{ color: 'rgba(255,255,255,0.12)', borderless: true }}
+            >
+              <Text style={textStyles.homeButtonText}>Home</Text>
+            </Pressable>
           ) : null}
-        </View>
-      </ScrollView>
-    </View>
+
+          <View
+            style={[
+              viewStyles.brandBlock,
+              compact && viewStyles.brandBlockCompact,
+              embedded && viewStyles.brandBlockEmbedded,
+            ]}
+          >
+            <View style={[viewStyles.logoRing, compact && viewStyles.logoRingCompact]}>
+              <Image
+                source={require('../../../assets/icon.png')}
+                style={compact ? viewStyles.logoCompact : viewStyles.logo}
+                contentFit="contain"
+              />
+            </View>
+            {!compact ? (
+              <>
+                <Text style={textStyles.brand}>Get One Plot</Text>
+                <Text style={textStyles.tagline}>
+                  Where listing of properties and land purchase is made easy
+                </Text>
+              </>
+            ) : null}
+          </View>
+
+          <View style={[viewStyles.card, cardShadow, { marginBottom: spacing.xl }]}>
+            {headerExtra}
+            {title ? <Text style={textStyles.title}>{title}</Text> : null}
+            {subtitle ? <Text style={textStyles.subtitle}>{subtitle}</Text> : null}
+            {children}
+            {footer}
+            {!embedded ? (
+              <Link href="/(tabs)">
+                <Text style={textStyles.guestText}>Continue browsing as guest →</Text>
+              </Link>
+            ) : null}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 

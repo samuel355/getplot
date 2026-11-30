@@ -51,10 +51,11 @@ export function AuthShell({
             viewStyles.scroll,
             {
               paddingTop: insets.top + (embedded ? spacing.xl : spacing.lg),
-              paddingBottom: insets.bottom + spacing.xl,
+              paddingBottom: insets.bottom + spacing.xxxl,
             },
           ]}
-          keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="always"
+          keyboardDismissMode="none"
           showsVerticalScrollIndicator={false}
         >
           {!embedded ? (
@@ -91,7 +92,7 @@ export function AuthShell({
             ) : null}
           </View>
 
-          <View style={[viewStyles.card, cardShadow]}>
+          <View style={[viewStyles.card, cardShadow, { marginBottom: spacing.xl }]}>
             {headerExtra}
             {title ? <Text style={textStyles.title}>{title}</Text> : null}
             {subtitle ? <Text style={textStyles.subtitle}>{subtitle}</Text> : null}

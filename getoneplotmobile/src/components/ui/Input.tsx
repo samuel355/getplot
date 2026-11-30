@@ -84,6 +84,7 @@ export function Input({
           ]}
           placeholderTextColor={colors.textMuted}
           showSoftInputOnFocus
+          blurOnSubmit={false}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

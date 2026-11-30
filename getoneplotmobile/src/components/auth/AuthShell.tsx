@@ -50,7 +50,7 @@ export function AuthShell({
             viewStyles.scroll,
             {
               paddingTop: embedded ? spacing.xl : spacing.lg,
-              paddingBottom: spacing.xxxl,
+              paddingBottom: embedded ? spacing.xxxl + 120 : spacing.xxxl,
             },
           ]}
           keyboardShouldPersistTaps="handled"
@@ -60,7 +60,7 @@ export function AuthShell({
           {!embedded ? (
             <Pressable
               style={viewStyles.homeButton}
-              onPress={() => router.replace('/(tabs)/index')}
+              onPress={() => router.replace('/')}
               android_ripple={{ color: 'rgba(255,255,255,0.12)', borderless: true }}
             >
               <Text style={textStyles.homeButtonText}>Home</Text>

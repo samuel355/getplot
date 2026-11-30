@@ -12,7 +12,6 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.primaryAccent,
         tabBarInactiveTintColor: colors.textMuted,
         headerStyle: { backgroundColor: colors.background },

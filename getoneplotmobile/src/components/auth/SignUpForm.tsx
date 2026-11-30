@@ -43,8 +43,8 @@ export function SignUpForm({
   const clearMessage = () => setMessage(null);
 
   useEffect(() => {
-    onVerificationChange?.(pendingVerification, email);
-  }, [pendingVerification, email, onVerificationChange]);
+    onVerificationChange?.(pendingVerification, pendingVerification ? email : '');
+  }, [pendingVerification, onVerificationChange]);
 
   const onSignUp = async () => {
     if (!isLoaded) return;

@@ -28,6 +28,7 @@ import {
 import { formatGhs } from '../../../src/lib/plotService';
 import { normalizePropertyImages } from '../../../src/lib/images';
 import { supabase } from '../../../src/lib/supabase';
+import { Loading } from '../../../src/components/ui/Loading';
 import type { Property } from '../../../src/types/property';
 
 const weights = fontWeight as Record<keyof typeof fontWeight, TextStyle['fontWeight']>;
@@ -213,12 +214,7 @@ export default function AdminPropertiesScreen() {
   }
 
   if (loading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={text.loadingText}>Loading properties...</Text>
-      </View>
-    );
+    return <Loading label="Loading properties" />;
   }
 
   return (

@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Modal,
@@ -18,6 +17,7 @@ import {
 import { Badge } from '../../../../src/components/ui/Badge';
 import { Button } from '../../../../src/components/ui/Button';
 import { Input } from '../../../../src/components/ui/Input';
+import { Loading } from '../../../../src/components/ui/Loading';
 import {
   borderRadius,
   colors,
@@ -244,12 +244,7 @@ export default function AdminSitePlotsScreen() {
   if (!development) return null;
 
   if (loading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={text.muted}>Loading {development.title} plots...</Text>
-      </View>
-    );
+    return <Loading label={`Loading ${development.title} plots`} />;
   }
 
   return (

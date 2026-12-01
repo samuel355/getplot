@@ -24,6 +24,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fetchAdminUsers, updateAdminUser } from "../../../src/lib/adminUsers";
 import { Badge } from "../../../src/components/ui/Badge";
 import { fontSize, fontWeight, useTheme } from "../../../src/constants/theme";
+import { Loading } from "../../../src/components/ui/Loading";
 
 type ClerkUser = {
   id: string;
@@ -330,12 +331,7 @@ export default function AdminUsersScreen() {
   };
 
   if (loading && users.length === 0) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading users…</Text>
-      </View>
-    );
+    return <Loading label="Loading users" />;
   }
 
   return (
@@ -454,8 +450,7 @@ export default function AdminUsersScreen() {
       {refreshing ? (
         <View style={styles.refreshOverlay} pointerEvents="box-none">
           <View style={styles.refreshOverlayCard}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.refreshOverlayText}>Refreshing users…</Text>
+            <Loading fullScreen={false} label="Refreshing users" />
           </View>
         </View>
       ) : null}

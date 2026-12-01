@@ -3,7 +3,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Pressable,
@@ -15,6 +14,7 @@ import {
 } from "react-native";
 import { useTheme } from "../../src/constants/theme";
 import { Button } from "../../src/components/ui/Button";
+import { Loading } from "../../src/components/ui/Loading";
 import { fetchUserProperties, deleteProperty } from "../../src/lib/propertyService";
 import { formatGhs } from "../../src/lib/plotService";
 import type { Property } from "../../src/types/property";
@@ -223,11 +223,7 @@ export default function MyListingsScreen() {
   };
 
   if (loading) {
-    return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <Loading label="Loading listings" />;
   }
 
   return (

@@ -2,7 +2,6 @@ import { useAuth } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Linking,
   Platform,
   StyleSheet,
@@ -17,6 +16,7 @@ import { Button } from "../src/components/ui/Button";
 import { useApprovalStatus } from "../src/hooks/useApprovalStatus";
 import { getPostApprovalRoute, SUPPORT_EMAIL } from "../src/lib/auth";
 import { useTheme } from "../src/constants/theme";
+import { Loading } from "../src/components/ui/Loading";
 
 type Phase = "loading" | "pending" | "redirecting";
 
@@ -108,7 +108,7 @@ export default function ApprovalScreen() {
             ]}
           >
             {showSpinner ? (
-              <ActivityIndicator size="large" color={colors.primary} />
+              <Loading fullScreen={false} label="Checking" />
             ) : (
               <Ionicons
                 name={isApprovedView ? "checkmark-circle" : "time"}

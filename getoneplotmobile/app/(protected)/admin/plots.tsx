@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -20,6 +19,7 @@ import {
 } from '../../../src/constants/theme';
 import { DEVELOPMENTS } from '../../../src/constants/developments';
 import { supabase } from '../../../src/lib/supabase';
+import { Loading } from '../../../src/components/ui/Loading';
 
 const weights = fontWeight as Record<keyof typeof fontWeight, TextStyle['fontWeight']>;
 
@@ -124,12 +124,7 @@ export default function AdminPlotsScreen() {
   }, [stats]);
 
   if (loading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={text.loadingText}>Loading land sites...</Text>
-      </View>
-    );
+    return <Loading label="Loading land sites" />;
   }
 
   return (

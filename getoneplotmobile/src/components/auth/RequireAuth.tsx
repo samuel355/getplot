@@ -2,7 +2,8 @@ import { useAuth } from '@clerk/clerk-expo';
 import { useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Loading } from '../ui/Loading';
 
 type Props = {
   children: ReactNode;
@@ -37,7 +38,7 @@ export function RequireAuth({ children }: Props) {
       {children}
       {showOverlay && (
         <View style={styles.centerOverlay} pointerEvents="auto">
-          <ActivityIndicator size="large" />
+          <Loading fullScreen={false} label="Loading" />
         </View>
       )}
     </>

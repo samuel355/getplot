@@ -4,7 +4,6 @@ import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -17,6 +16,7 @@ import {
 } from "react-native";
 import { Button } from "../../src/components/ui/Button";
 import { Input } from "../../src/components/ui/Input";
+import { Loading } from "../../src/components/ui/Loading";
 import { useTheme } from "../../src/constants/theme";
 import { saveProperty, uploadPropertyImages } from "../../src/lib/propertyService";
 import { usePropertyStore } from "../../src/stores/propertyStore";
@@ -225,11 +225,7 @@ export default function ManagePropertyScreen() {
   };
 
   if (fetching) {
-    return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <Loading label="Loading property" />;
   }
 
   const isHouse = formData.type === "house";

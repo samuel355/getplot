@@ -583,9 +583,11 @@ export default function HomeScreen() {
           <View style={[styles.ctaIcon, { backgroundColor: "rgba(255,255,255,0.12)" }]}>
             <Ionicons name="sparkles-outline" size={22} color={colors.white} />
           </View>
-          <Text style={[styles.ctaTitle, { color: colors.white }]}>Ready to Invest?</Text>
+          <Text style={[styles.ctaTitle, { color: colors.white }]}>
+            Ready to List Your Property?
+          </Text>
           <Text style={[styles.ctaText, { color: "rgba(255,255,255,0.8)" }]}>
-            Create a free account to reserve plots, save listings, and track your enquiries.
+            Create a free account and, once approved, upload your property for others to discover and buy.
           </Text>
           <Button
             title="Create Free Account"

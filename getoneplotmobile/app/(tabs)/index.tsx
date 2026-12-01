@@ -24,6 +24,7 @@ import { supabase } from "../../src/lib/supabase";
 import type { Property } from "../../src/types/property";
 
 const { width } = Dimensions.get("window");
+const siteMapWidth = width - 64;
 
 const FEATURED_SITE_SLUGS = [
   "trabuom-sector-2",
@@ -37,6 +38,15 @@ const FEATURED_SITE_SLUGS = [
 const heroSites = FEATURED_SITE_SLUGS.map((slug) =>
   DEVELOPMENTS.find((d) => d.slug === slug),
 ).filter(Boolean);
+
+const SITE_MARKER_POSITIONS = [
+  { left: siteMapWidth * 0.24, top: 400 * 0.24 },
+  { left: siteMapWidth * 0.63, top: 400 * 0.19 },
+  { left: siteMapWidth * 0.45, top: 400 * 0.38 },
+  { left: siteMapWidth * 0.74, top: 400 * 0.49 },
+  { left: siteMapWidth * 0.22, top: 400 * 0.62 },
+  { left: siteMapWidth * 0.58, top: 400 * 0.73 },
+];
 
 const servicedLandImage = require("../../assets/images/trabuom-lt.jpg");
 
@@ -87,7 +97,15 @@ export default function HomeScreen() {
   });
   const [featured, setFeatured] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeSiteIndex, setActiveSiteIndex] = useState(0);
   const sentToApproval = useRef(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSiteIndex((current) => (current + 1) % heroSites.length);
+    }, 3800);
+    return () => clearInterval(timer);
+  }, []);
 
   // Remove automatic redirect to approval screen so pending users can browse
   /*
@@ -333,6 +351,153 @@ export default function HomeScreen() {
             ) : null,
           )}
         </ScrollView>
+      </View>
+
+      {/* Live Site Explorer */}
+      <View style={styles.section}>
+        {sectionHeader("Live Site Explorer", () => router.push("/(tabs)/sites"))}
+        <View
+          style={[
+            styles.siteExplorer,
+            { backgroundColor: isDark ? colors.surfaceAlt : colors.primaryDark },
+          ]}
+        >
+          <View style={styles.siteExplorerHeader}>
+            <View style={styles.siteExplorerTitleRow}>
+              <View style={[styles.liveIcon, { backgroundColor: `${colors.primaryAccent}24` }]}>
+                <Ionicons name="radio" size={16} color={colors.primaryAccent} />
+                <View style={[styles.liveDot, { backgroundColor: colors.success }]} />
+              </View>
+              <View>
+                <Text style={[styles.liveLabel, { color: colors.primaryAccent }]}>
+                  LIVE SITE EXPLORER
+                </Text>
+                <Text style={[styles.liveCount, { color: "rgba(255,255,255,0.6)" }]}>
+                  {heroSites.length} mapped locations
+                </Text>
+              </View>
+            </View>
+            <Pressable
+              onPress={() => router.push("/(tabs)/sites")}
+              style={[styles.exploreAllButton, { borderColor: "rgba(255,255,255,0.16)" }]}
+            >
+              <Text style={[styles.exploreAllText, { color: colors.white }]}>Explore all</Text>
+              <Ionicons name="arrow-up-outline" size={14} color={colors.white} />
+            </Pressable>
+          </View>
+
+          <View style={[styles.siteMap, { backgroundColor: isDark ? "#263b4a" : "#e9efe9" }]}>
+            <View style={[styles.mapRoad, styles.mapRoadOne]} />
+            <View style={[styles.mapRoad, styles.mapRoadTwo]} />
+            <View style={[styles.mapRoad, styles.mapRoadThree]} />
+            <View style={[styles.regionPill, { backgroundColor: "rgba(255,255,255,0.88)" }]}>
+              <Ionicons name="navigate" size={13} color={colors.primaryAccent} />
+              <Text style={[styles.regionText, { color: colors.primary }]}>Kumasi & Accra</Text>
+            </View>
+
+            {heroSites.map((site, index) => {
+              if (!site) return null;
+              const active = index === activeSiteIndex;
+              const position = SITE_MARKER_POSITIONS[index];
+              return (
+                <Pressable
+                  key={site.slug}
+                  onPress={() => setActiveSiteIndex(index)}
+                  style={[
+                    styles.siteMarker,
+                    position,
+                    active && styles.activeSiteMarker,
+                  ]}
+                  hitSlop={8}
+                >
+                  <View
+                    style={[
+                      styles.markerCircle,
+                      {
+                        backgroundColor: active ? colors.primary : colors.white,
+                        borderColor: colors.white,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="location"
+                      size={active ? 19 : 13}
+                      color={active ? colors.primaryAccent : colors.primary}
+                    />
+                  </View>
+                </Pressable>
+              );
+            })}
+
+            {heroSites[activeSiteIndex] && (
+              <Pressable
+                style={[styles.activeSiteCard, { backgroundColor: "rgba(255,255,255,0.94)" }]}
+                onPress={() => router.push(`/(tabs)/sites/${heroSites[activeSiteIndex]!.slug}`)}
+              >
+                <View style={styles.activeSiteTopRow}>
+                  <View style={styles.activeSiteInfo}>
+                    <Text style={[styles.nowExploring, { color: colors.primaryAccent }]}>
+                      NOW EXPLORING
+                    </Text>
+                    <Text style={[styles.activeSiteTitle, { color: colors.primary }]}>
+                      {heroSites[activeSiteIndex]!.title}
+                    </Text>
+                    <View style={styles.activeSiteLocation}>
+                      <Ionicons name="location-outline" size={13} color={colors.textMuted} />
+                      <Text style={[styles.activeSiteSubtitle, { color: colors.textMuted }]}>
+                        {heroSites[activeSiteIndex]!.subtitle}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={[styles.verifiedPill, { backgroundColor: `${colors.success}18` }]}>
+                    <Text style={[styles.verifiedPillText, { color: colors.success }]}>
+                      Verified
+                    </Text>
+                  </View>
+                </View>
+                <View style={[styles.siteMetrics, { borderTopColor: colors.border }]}>
+                  <View style={styles.siteMetric}>
+                    <Text style={[styles.siteMetricValue, { color: colors.primary }]}>
+                      {activeSiteIndex + 1}/{heroSites.length}
+                    </Text>
+                    <Text style={[styles.siteMetricLabel, { color: colors.textMuted }]}>
+                      Location
+                    </Text>
+                  </View>
+                  <View style={styles.siteMetric}>
+                    <Text style={[styles.siteMetricValue, { color: colors.success }]}>Mapped</Text>
+                    <Text style={[styles.siteMetricLabel, { color: colors.textMuted }]}>
+                      Plot view
+                    </Text>
+                  </View>
+                  <View style={styles.siteMetric}>
+                    <Text style={[styles.siteMetricValue, { color: colors.primary }]}>View</Text>
+                    <Text style={[styles.siteMetricLabel, { color: colors.textMuted }]}>
+                      Site map
+                    </Text>
+                  </View>
+                </View>
+              </Pressable>
+            )}
+          </View>
+
+          <View style={styles.siteProgress}>
+            {heroSites.map((site, index) => (
+              <Pressable
+                key={site?.slug ?? index}
+                onPress={() => setActiveSiteIndex(index)}
+                style={[
+                  styles.progressDot,
+                  {
+                    width: index === activeSiteIndex ? 30 : 7,
+                    backgroundColor:
+                      index === activeSiteIndex ? colors.primaryAccent : "rgba(255,255,255,0.28)",
+                  },
+                ]}
+              />
+            ))}
+          </View>
+        </View>
       </View>
 
       {/* Why GetOnePlot */}
@@ -625,6 +790,222 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
+  // Live Site Explorer
+  siteExplorer: {
+    marginHorizontal: 20,
+    padding: 12,
+    borderRadius: 28,
+    overflow: "hidden",
+  },
+  siteExplorerHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 2,
+    paddingBottom: 12,
+  },
+  siteExplorerTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
+  liveIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  liveDot: {
+    position: "absolute",
+    top: 1,
+    right: 1,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: "#071a32",
+  },
+  liveLabel: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  liveCount: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  exploreAllButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderRadius: 16,
+  },
+  exploreAllText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  siteMap: {
+    height: 400,
+    overflow: "hidden",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
+  },
+  mapRoad: {
+    position: "absolute",
+    backgroundColor: "rgba(255,255,255,0.68)",
+    borderColor: "rgba(100,116,139,0.2)",
+  },
+  mapRoadOne: {
+    width: siteMapWidth * 1.3,
+    height: 44,
+    left: -siteMapWidth * 0.15,
+    top: 74,
+    transform: [{ rotate: "-9deg" }],
+    borderTopWidth: 8,
+    borderBottomWidth: 8,
+  },
+  mapRoadTwo: {
+    width: siteMapWidth * 1.05,
+    height: 30,
+    right: -siteMapWidth * 0.16,
+    top: 190,
+    transform: [{ rotate: "24deg" }],
+    borderTopWidth: 6,
+    borderBottomWidth: 6,
+    borderRadius: 30,
+  },
+  mapRoadThree: {
+    width: siteMapWidth * 1.2,
+    height: 20,
+    left: -siteMapWidth * 0.1,
+    bottom: 102,
+    transform: [{ rotate: "-28deg" }],
+    opacity: 0.6,
+    borderRadius: 20,
+  },
+  regionPill: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 16,
+  },
+  regionText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  siteMarker: {
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ translateX: -14 }, { translateY: -14 }],
+  },
+  activeSiteMarker: {
+    zIndex: 5,
+  },
+  markerCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 15,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  activeSiteCard: {
+    position: "absolute",
+    left: 12,
+    right: 12,
+    bottom: 12,
+    padding: 14,
+    borderRadius: 18,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  activeSiteTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  activeSiteInfo: {
+    flex: 1,
+  },
+  nowExploring: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  activeSiteTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+  },
+  activeSiteLocation: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
+  activeSiteSubtitle: {
+    fontSize: 11,
+  },
+  verifiedPill: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  verifiedPillText: {
+    fontSize: 10,
+    fontWeight: "800",
+  },
+  siteMetrics: {
+    flexDirection: "row",
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  siteMetric: {
+    flex: 1,
+  },
+  siteMetricValue: {
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  siteMetricLabel: {
+    fontSize: 9,
+    marginTop: 2,
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  siteProgress: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 10,
+    paddingHorizontal: 2,
+  },
+  progressDot: {
+    height: 6,
+    borderRadius: 3,
+  },
+
   // Capabilities
   capabilityGrid: {
     paddingHorizontal: 20,
@@ -712,4 +1093,4 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 4,
   },
-});
+} as const);

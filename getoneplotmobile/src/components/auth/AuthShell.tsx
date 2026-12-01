@@ -51,6 +51,7 @@ export function AuthShell({
               paddingBottom: spacing.xxxl,
             },
           ]}
+          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="none"
           showsVerticalScrollIndicator={false}

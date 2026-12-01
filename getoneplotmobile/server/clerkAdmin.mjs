@@ -119,6 +119,34 @@ export async function handleUpdateUser(request) {
   return json(updated, 200);
 }
 
+export async function handleDeleteAccount(request) {
+  const authHeader = request.headers.get("authorization") || request.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return json({ error: "Not authenticated" }, 401);
+  }
+
+  const { secretKey, publishableKey } = getClerkConfig();
+  const client = getClerkClient();
+  try {
+    const requestState = await client.authenticateRequest(request, {
+      secretKey,
+      publishableKey,
+    });
+    if (!requestState.isAuthenticated) {
+      return json({ error: "Invalid or expired session" }, 401);
+    }
+
+    const userId = requestState.toAuth().userId;
+    if (!userId) return json({ error: "Invalid or expired session" }, 401);
+
+    await client.users.deleteUser(userId);
+    return json({ success: true }, 200);
+  } catch (error) {
+    console.error("[mobile-api] account deletion failed:", error?.message || error);
+    return json({ error: "Unable to delete account" }, 500);
+  }
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,

@@ -14,7 +14,7 @@ import { loadEnvLocal } from "./loadEnv.mjs";
 
 // Load .env.local before clerkAdmin reads CLERK_* (static imports run too early)
 loadEnvLocal();
-const { handleGetUsers, handleUpdateUser } = await import("./clerkAdmin.mjs");
+const { handleGetUsers, handleUpdateUser, handleDeleteAccount } = await import("./clerkAdmin.mjs");
 
 const PORT = Number(process.env.MOBILE_API_PORT || 8787);
 
@@ -77,6 +77,11 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && path === "/api/admin/update-user") {
       await sendNodeResponse(await handleUpdateUser(webReq), res);
+      return;
+    }
+
+    if (req.method === "DELETE" && path === "/api/account/delete") {
+      await sendNodeResponse(await handleDeleteAccount(webReq), res);
       return;
     }
 

@@ -12,7 +12,6 @@ import {
   type ViewStyle,
   Dimensions,
   Alert,
-  Linking,
 } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { ProfileGuestAuth } from "../../src/components/auth/ProfileGuestAuth";
@@ -21,6 +20,7 @@ import { useApprovalStatus } from "../../src/hooks/useApprovalStatus";
 import { formatGhs } from "../../src/lib/plotService";
 import { usePropertyStore } from "../../src/stores/propertyStore";
 import { useAppStore } from "../../src/stores/appStore";
+import { deleteCurrentAccount } from "../../src/lib/api";
 import type { Property } from "../../src/types/property";
 import { Button } from "../../src/components/ui/Button";
 
@@ -47,7 +47,7 @@ export default function ProfileScreen() {
   const { colors, spacing, borderRadius, fontWeight, fontSize, isDark, themePreference } =
     useTheme();
   const { setTheme } = useAppStore();
-  const { isSignedIn, signOut } = useAuth();
+  const { isSignedIn, signOut, getToken } = useAuth();
   const { user } = useUser();
   const router = useRouter();
   const navigation = useNavigation();
@@ -55,8 +55,10 @@ export default function ProfileScreen() {
 
   const { status } = useApprovalStatus({ enabled: isSignedIn, poll: false });
   const role = status?.role || (user?.publicMetadata?.role as string) || "guest";
-  const isApproved = status?.isApproved ?? true; // Default to true to avoid flashing for guests
-  const isPending = isSignedIn && !isApproved && role !== "guest";
+  const isApproved =
+    status?.isApproved ??
+    ["sysadmin", "admin", "agent", "property_agent", "chief", "chief_asst"].includes(role);
+  const isPending = isSignedIn && !isApproved;
 
   const area = (user?.publicMetadata?.area as string) || "Not assigned";
   const email = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress;
@@ -89,26 +91,21 @@ export default function ProfileScreen() {
           text: "Delete My Account",
           style: "destructive",
           onPress: async () => {
-            // Note: Clerk client-side SDK doesn't support direct deletion for security.
-            // We direct the user to our support or a deletion request flow.
-            const supportEmail = "support@getoneplot.com";
-            const subject = "Account Deletion Request";
-            const body = `I would like to request the deletion of my account associated with ${email}. User ID: ${user?.id}`;
-            const mailUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-            Alert.alert(
-              "Request Deletion",
-              "To comply with security standards, account deletion must be verified. Would you like to send a deletion request to our support team?",
-              [
-                { text: "Not Now", style: "cancel" },
-                {
-                  text: "Send Request",
-                  onPress: () => {
-                    Linking.openURL(mailUrl);
-                  },
-                },
-              ],
-            );
+            try {
+              if (!user) {
+                throw new Error("Your account is not loaded. Please try again.");
+              }
+              await deleteCurrentAccount(getToken);
+              await signOut();
+              router.replace("/(tabs)");
+            } catch (error) {
+              Alert.alert(
+                "Delete Account Failed",
+                error instanceof Error
+                  ? error.message
+                  : "We could not delete your account. Please try again.",
+              );
+            }
           },
         },
       ],
@@ -218,7 +215,7 @@ export default function ProfileScreen() {
             <Text style={[styles.email, { color: colors.textMuted }]}>{email}</Text>
 
             <View style={{ flexDirection: "row", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
-              {role !== "guest" && role !== "member" && role !== "" ? (
+              {isPending || (role !== "guest" && role !== "member" && role !== "") ? (
                 <>
                   <View
                     style={[

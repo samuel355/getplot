@@ -97,6 +97,14 @@ export async function checkApprovalStatus(getToken: () => Promise<string | null>
   });
 }
 
+export async function deleteCurrentAccount(getToken: () => Promise<string | null>) {
+  const token = await getToken();
+  return fetchMobileApi("/api/account/delete", {
+    method: "DELETE",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
 export async function sendContactEmail(payload: {
   fullname: string;
   email: string;

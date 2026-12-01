@@ -21,7 +21,7 @@ export default ({ config }) => {
     },
     plugins: [
       ...(config.plugins || []).filter(
-        (p) => !(Array.isArray(p) && p[0] === "react-native-maps"),
+        (plugin) => !(Array.isArray(plugin) && plugin[0] === "react-native-maps"),
       ),
       [
         "expo-router",

@@ -2,6 +2,7 @@ import { useAuth, useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRouter } from "expo-router";
 import { useLayoutEffect } from "react";
+import { useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -23,6 +24,7 @@ import { useAppStore } from "../../src/stores/appStore";
 import { deleteCurrentAccount } from "../../src/lib/api";
 import type { Property } from "../../src/types/property";
 import { Button } from "../../src/components/ui/Button";
+import { Loading } from "../../src/components/ui/Loading";
 
 const { width } = Dimensions.get("window");
 
@@ -52,6 +54,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const favorites = usePropertyStore((s) => s.favorites);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   const { status } = useApprovalStatus({ enabled: isSignedIn, poll: false });
   const role = status?.role || (user?.publicMetadata?.role as string) || "guest";
@@ -77,6 +80,10 @@ export default function ProfileScreen() {
     return <ProfileGuestAuth />;
   }
 
+  if (isDeletingAccount) {
+    return <Loading label="Deleting account" />;
+  }
+
   const handleOpenLink = async (url: string) => {
     await WebBrowser.openBrowserAsync(url);
   };
@@ -91,6 +98,7 @@ export default function ProfileScreen() {
           text: "Delete My Account",
           style: "destructive",
           onPress: async () => {
+            setIsDeletingAccount(true);
             try {
               if (!user) {
                 throw new Error("Your account is not loaded. Please try again.");
@@ -105,6 +113,7 @@ export default function ProfileScreen() {
                   ? error.message
                   : "We could not delete your account. Please try again.",
               );
+              setIsDeletingAccount(false);
             }
           },
         },

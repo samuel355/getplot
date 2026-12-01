@@ -53,8 +53,8 @@ export default function ProfileScreen() {
   const navigation = useNavigation();
   const favorites = usePropertyStore((s) => s.favorites);
 
-  const role = (user?.publicMetadata?.role as string) || "guest";
   const { status } = useApprovalStatus({ enabled: isSignedIn, poll: false });
+  const role = status?.role || (user?.publicMetadata?.role as string) || "guest";
   const isApproved = status?.isApproved ?? true; // Default to true to avoid flashing for guests
   const isPending = isSignedIn && !isApproved && role !== "guest";
 
@@ -62,6 +62,7 @@ export default function ProfileScreen() {
   const email = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress;
   const displayName = user?.fullName || user?.firstName || "Account Holder";
   const isAdmin = ["admin", "sysadmin", "chief", "chief_asst"].includes(role);
+  const canManageListings = ["admin", "sysadmin", "agent", "property_agent"].includes(role);
   const visibleFavorites = favorites.slice(0, 3);
 
   useLayoutEffect(() => {
@@ -433,18 +434,30 @@ export default function ProfileScreen() {
             },
           ]}
         >
-          <ActionRow
-            icon="list-outline"
-            label="My Listings"
-            detail="Properties you've listed"
-            onPress={() => router.push("/property/my-listings")}
-          />
-          <ActionRow
-            icon="add-circle-outline"
-            label="Add New Property"
-            detail="List a property for sale or rent"
-            onPress={() => router.push("/property/manage")}
-          />
+          {canManageListings ? (
+            <>
+              <ActionRow
+                icon="list-outline"
+                label="My Listings"
+                detail="Properties you've listed"
+                onPress={() => router.push("/property/my-listings")}
+              />
+              <ActionRow
+                icon="add-circle-outline"
+                label="Add New Property"
+                detail="List a property for sale or rent"
+                onPress={() => router.push("/property/manage")}
+              />
+            </>
+          ) : (
+            <ActionRow
+              icon="time-outline"
+              label="Awaiting authorization"
+              detail="An administrator must assign a listing role before you can add properties"
+              onPress={() => router.push("/approval")}
+              tone="accent"
+            />
+          )}
           {isAdmin && (role === "admin" || role === "sysadmin") ? (
             <>
               <ActionRow

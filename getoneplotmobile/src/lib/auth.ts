@@ -50,6 +50,9 @@ export function getPostApprovalRoute(role?: string): string {
   if (role === 'property_agent') {
     return '/(tabs)/marketplace';
   }
+  if (role === 'agent') {
+    return '/(tabs)/marketplace';
+  }
   return '/(tabs)';
 }
 

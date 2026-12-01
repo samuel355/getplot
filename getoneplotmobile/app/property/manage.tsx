@@ -67,6 +67,8 @@ export default function ManagePropertyScreen() {
   const { user } = useUser();
   const router = useRouter();
   const { fetchPropertyById } = usePropertyStore();
+  const role = (user?.publicMetadata?.role as string) || "";
+  const canManageListings = ["admin", "sysadmin", "agent", "property_agent"].includes(role);
 
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -89,10 +91,52 @@ export default function ManagePropertyScreen() {
   });
 
   useEffect(() => {
-    if (id) {
+    if (id && canManageListings) {
       loadProperty(id);
     }
-  }, [id]);
+  }, [id, canManageListings]);
+
+  if (!canManageListings) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.background, padding: spacing.xl }]}>
+        <Ionicons name="time-outline" size={48} color={colors.warning} />
+        <Text
+          style={[
+            styles.sectionTitle,
+            {
+              color: colors.text,
+              fontSize: fontSize.xl,
+              fontWeight: fontWeight.bold as TextStyle["fontWeight"],
+              textAlign: "center",
+              marginTop: spacing.md,
+            },
+          ]}
+        >
+          Awaiting authorization
+        </Text>
+        <Text
+          style={[
+            {
+              color: colors.textSecondary,
+              fontSize: fontSize.base,
+              textAlign: "center",
+              marginTop: spacing.sm,
+              lineHeight: 22,
+            },
+          ]}
+        >
+          You can browse listings now. An administrator must assign you a property role before
+          you can add or manage listings.
+        </Text>
+        <Button
+          title="Back to marketplace"
+          onPress={() => router.replace("/(tabs)/marketplace")}
+          fullWidth
+          style={{ marginTop: spacing.xl }}
+        />
+      </View>
+    );
+  }
 
   const loadProperty = async (propId: string) => {
     setFetching(true);

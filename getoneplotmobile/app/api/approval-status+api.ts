@@ -3,7 +3,7 @@ import { createClerkClient, verifyToken } from "@clerk/backend";
 const secretKey = process.env.CLERK_SECRET_KEY;
 const clerkClient = createClerkClient({ secretKey });
 
-const acceptedRoles = ["sysadmin", "admin", "property_agent", "chief", "chief_asst"];
+const acceptedRoles = ["sysadmin", "admin", "agent", "property_agent", "chief", "chief_asst"];
 const AUTO_APPROVED_EMAIL = "samueloseiboatenglistowell57@gmail.com";
 const AUTO_APPROVED_ROLE = "sysadmin";
 

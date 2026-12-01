@@ -91,6 +91,7 @@ export function getDevelopment(slug: string): Development | undefined {
 export const ACCEPTED_ROLES = [
   'sysadmin',
   'admin',
+  'agent',
   'property_agent',
   'chief',
   'chief_asst',

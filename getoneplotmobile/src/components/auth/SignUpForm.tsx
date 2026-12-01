@@ -102,25 +102,26 @@ export function SignUpForm({
     setLoading(true);
     try {
       const result = await signUp.attemptEmailAddressVerification({ code: code.trim() });
-      if (result.status === 'complete') {
+      if (result.createdSessionId) {
         await setActive({ session: result.createdSessionId });
-        sendCompanyAlert({
-          subject: `New user signup needs approval: ${firstName.trim()} ${lastName.trim()}`,
-          message: [
-            'New user signup needs approval',
-            `Name: ${firstName.trim()} ${lastName.trim()}`,
-            `Email: ${email.trim()}`,
-            'Source: Mobile app email signup',
-            'Open the admin users dashboard to review and approve this account.',
-          ].join('\n'),
-        }).catch((alertErr) => console.log('Signup company alert error:', alertErr));
-        router.replace('/approval');
-      } else {
-        setMessage({
-          text: 'Additional verification steps are required. Contact support if this persists.',
-          variant: 'info',
-        });
       }
+
+      sendCompanyAlert({
+        subject: `New user signup needs authorization: ${firstName.trim()} ${lastName.trim()}`,
+        message: [
+          'New user signup needs authorization',
+          `Name: ${firstName.trim()} ${lastName.trim()}`,
+          `Email: ${email.trim()}`,
+          'Source: Mobile app email signup',
+          'Assign an approved role from the admin users dashboard.',
+        ].join('\n'),
+      }).catch((alertErr) => console.log('Signup company alert error:', alertErr));
+
+      setMessage({
+        text: 'Email verified. You can browse while an administrator assigns your account role.',
+        variant: 'success',
+      });
+      router.replace('/(tabs)');
     } catch (e) {
       setMessage({ text: formatClerkError(e), variant: 'error' });
     } finally {

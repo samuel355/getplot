@@ -49,7 +49,7 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const regionRef = useRef<Region>(GHANA_REGION);
-  const useGoogle = canUseGoogleProvider() && Platform.OS !== "ios";
+  const useGoogle = canUseGoogleProvider();
   const [mapReady, setMapReady] = useState(false);
   const [mapType, setMapType] = useState<MapTypeOption>(useGoogle ? "hybrid" : "satellite");
   const [selected, setSelected] = useState<Development | null>(null);

@@ -127,8 +127,7 @@ function zoomRegion(region: Region, factor: number): Region {
 
 function PlotMapComponent({ development, plots, loading, onPlotPress, onRefresh }: Props) {
   const mapRef = useRef<MapView>(null);
-  // Google Maps iOS polygons segfault in GMSPolygon with recycled views; Apple Maps is stable on iOS.
-  const useGoogle = canUseGoogleProvider() && Platform.OS !== "ios";
+  const useGoogle = canUseGoogleProvider();
   const [mapReady, setMapReady] = useState(false);
   const [mapType, setMapType] = useState<MapTypeOption>(useGoogle ? "hybrid" : "satellite");
   const insets = useSafeAreaInsets();

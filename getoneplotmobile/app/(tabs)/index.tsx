@@ -500,6 +500,28 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      {/* Featured Properties */}
+      <View style={styles.section}>
+        {sectionHeader("Properties", () => router.push("/(tabs)/marketplace"))}
+        {loading ? (
+          <View style={{ height: 200, justifyContent: "center" }}>
+            <Loading />
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.horizontalScroll}
+          >
+            {featured.map((item) => (
+              <View key={item.id} style={{ width: width * 0.75, marginRight: spacing.md }}>
+                <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}`)} />
+              </View>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+
       {/* Why GetOnePlot */}
       <View style={styles.section}>
         {sectionHeader("Why GetOnePlot")}
@@ -520,28 +542,6 @@ export default function HomeScreen() {
             </View>
           ))}
         </View>
-      </View>
-
-      {/* Featured Properties */}
-      <View style={styles.section}>
-        {sectionHeader("Newest Listings", () => router.push("/(tabs)/marketplace"))}
-        {loading ? (
-          <View style={{ height: 200, justifyContent: "center" }}>
-            <Loading />
-          </View>
-        ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalScroll}
-          >
-            {featured.map((item) => (
-              <View key={item.id} style={{ width: width * 0.75, marginRight: spacing.md }}>
-                <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}`)} />
-              </View>
-            ))}
-          </ScrollView>
-        )}
       </View>
 
       {/* Development Projects */}

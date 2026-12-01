@@ -3,6 +3,28 @@ import { Tabs } from "expo-router";
 import { useTheme } from "../../src/constants/theme";
 import { useCartStore } from "../../src/stores/cartStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, View, type ColorValue } from "react-native";
+
+type TabIconProps = {
+  color: ColorValue;
+  activeColor: string;
+  focused: boolean;
+  filled: keyof typeof Ionicons.glyphMap;
+  outline: keyof typeof Ionicons.glyphMap;
+};
+
+function TabIcon({ color, activeColor, focused, filled, outline }: TabIconProps) {
+  return (
+    <View
+      style={[
+        styles.iconContainer,
+        focused && { backgroundColor: `${activeColor}20` },
+      ]}
+    >
+      <Ionicons name={focused ? filled : outline} size={22} color={color} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { colors } = useTheme();
@@ -18,8 +40,8 @@ export default function TabsLayout() {
         headerTintColor: colors.text,
         headerTitleStyle: { fontWeight: "700" },
         headerShadowVisible: false,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: "600", marginTop: 2 },
-        tabBarItemStyle: { paddingTop: 7 },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: "700", marginTop: 2 },
+        tabBarItemStyle: { paddingTop: 5 },
         tabBarStyle: {
           height: 62 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
@@ -38,8 +60,8 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name={color === colors.primaryAccent ? "home" : "home-outline"} size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon color={color} activeColor={colors.primaryAccent} focused={focused} filled="home" outline="home-outline" />
           ),
         }}
       />
@@ -48,8 +70,8 @@ export default function TabsLayout() {
         options={{
           title: "Our Sites",
           headerShown: false,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name={color === colors.primaryAccent ? "map" : "map-outline"} size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon color={color} activeColor={colors.primaryAccent} focused={focused} filled="map" outline="map-outline" />
           ),
         }}
       />
@@ -57,8 +79,14 @@ export default function TabsLayout() {
         name="marketplace"
         options={{
           title: "Marketplace",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name={color === colors.primaryAccent ? "business" : "business-outline"} size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              color={color}
+              activeColor={colors.primaryAccent}
+              focused={focused}
+              filled="storefront"
+              outline="storefront-outline"
+            />
           ),
         }}
       />
@@ -72,8 +100,8 @@ export default function TabsLayout() {
             color: colors.white,
             fontSize: 10,
           },
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name={color === colors.primaryAccent ? "cart" : "cart-outline"} size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon color={color} activeColor={colors.primaryAccent} focused={focused} filled="cart" outline="cart-outline" />
           ),
         }}
       />
@@ -81,11 +109,27 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name={color === colors.primaryAccent ? "person" : "person-outline"} size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              color={color}
+              activeColor={colors.primaryAccent}
+              focused={focused}
+              filled="person-circle"
+              outline="person-circle-outline"
+            />
           ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconContainer: {
+    minWidth: 42,
+    minHeight: 31,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+  },
+});

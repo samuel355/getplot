@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type TextStyle } from "react-native";
 import MapView, { Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE, type Region } from "react-native-maps";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { canUseGoogleProvider } from "./PlotMap";
+import { MapControls, type MapTypeOption } from "./MapControls";
 import { type Development } from "../constants/developments";
 import { useTheme } from "../constants/theme";
 
@@ -48,11 +49,17 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const regionRef = useRef<Region>(GHANA_REGION);
-  const useGoogle = canUseGoogleProvider();
+  const useGoogle = canUseGoogleProvider() && Platform.OS !== "ios";
+  const [mapReady, setMapReady] = useState(false);
+  const [mapType, setMapType] = useState<MapTypeOption>(useGoogle ? "hybrid" : "satellite");
   const [selected, setSelected] = useState<Development | null>(null);
 
   const fitAll = useCallback(() => {
     if (!mapRef.current || sites.length === 0) return;
+    if (sites.length === 1) {
+      focusSite(sites[0]);
+      return;
+    }
     mapRef.current.fitToCoordinates(
       sites.map((s) => s.center),
       { edgePadding: { top: 90, right: 60, bottom: 200, left: 60 }, animated: true },
@@ -70,6 +77,12 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
     regionRef.current = next;
     mapRef.current?.animateToRegion(next, 400);
   }, []);
+
+  useEffect(() => {
+    if (!mapReady || sites.length === 0) return;
+    const timer = setTimeout(fitAll, 250);
+    return () => clearTimeout(timer);
+  }, [fitAll, mapReady, sites]);
 
   const zoomIn = useCallback(() => {
     const next = zoomRegion(regionRef.current, 0.5);
@@ -95,6 +108,8 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   }, []);
 
   const siteCounts = selected ? counts[selected.slug] : undefined;
+  const effectiveMapType =
+    !useGoogle && (mapType === "hybrid" || mapType === "terrain") ? "satellite" : mapType;
   const soldOut =
     !countsLoading &&
     Number(siteCounts?.total) > 0 &&
@@ -106,11 +121,15 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
         ref={mapRef}
         style={styles.map}
         provider={useGoogle ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
+        mapType={effectiveMapType}
         initialRegion={GHANA_REGION}
         onRegionChangeComplete={(r) => {
           regionRef.current = r;
         }}
-        onMapReady={() => setTimeout(fitAll, 200)}
+        onMapReady={() => {
+          setMapReady(true);
+          fitAll();
+        }}
         showsUserLocation={false}
         showsCompass={false}
         onPress={() => setSelected(null)}
@@ -134,14 +153,14 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
         ))}
       </MapView>
 
-      <View
-        style={[styles.controls, { top: (insets.top ?? spacing.md) + 12, right: spacing.md }]}
-        pointerEvents="box-none"
-      >
-        <MapButton icon="add" onPress={zoomIn} colors={colors} label="Zoom in" />
-        <MapButton icon="remove" onPress={zoomOut} colors={colors} label="Zoom out" />
-        <MapButton icon="locate-outline" onPress={fitAll} colors={colors} label="Show all sites" />
-      </View>
+      <MapControls
+        mapType={mapType}
+        onMapTypeChange={setMapType}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onFitAll={fitAll}
+        style={[styles.controls, { top: (insets.top ?? spacing.md) + 12 }]}
+      />
 
       {selected ? (
         <View
@@ -266,29 +285,6 @@ const SitePin = memo(function SitePin({
   );
 });
 
-function MapButton({
-  icon,
-  onPress,
-  colors,
-  label,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  onPress: () => void;
-  colors: ReturnType<typeof useTheme>["colors"];
-  label: string;
-}) {
-  return (
-    <Pressable
-      style={[btnStyles.btn, { backgroundColor: colors.white, borderColor: colors.primaryAccent + "80" }]}
-      onPress={onPress}
-      accessibilityLabel={label}
-      accessibilityRole="button"
-    >
-      <Ionicons name={icon} size={23} color={colors.primary} />
-    </Pressable>
-  );
-}
-
 function CardStat({
   label,
   value,
@@ -380,23 +376,6 @@ const pinStyles = StyleSheet.create({
     shadowOpacity: 0.55,
     shadowRadius: 9,
     elevation: 8,
-  },
-});
-
-const btnStyles = StyleSheet.create({
-  btn: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
-    borderColor: "#19134740",
   },
 });
 

@@ -302,10 +302,8 @@ export default function SiteMapScreen() {
         onClose={() => setSelected(null)}
         onAddToCart={() => {
           if (!selected) return;
-          requireAuth(() => {
-            addPlot({ ...selected, table: development.table, siteName: development.title });
-            Alert.alert("Added", "Plot added to cart");
-          });
+          addPlot({ ...selected, table: development.table, siteName: development.title });
+          Alert.alert("Added", "Plot added to cart");
         }}
         onBuy={() => {
           if (!selected) return;

@@ -26,6 +26,14 @@ const GHANA_REGION: Region = {
   longitudeDelta: 5.5,
 };
 
+function zoomRegion(region: Region, factor: number): Region {
+  return {
+    ...region,
+    latitudeDelta: Math.min(Math.max(region.latitudeDelta * factor, 0.01), 180),
+    longitudeDelta: Math.min(Math.max(region.longitudeDelta * factor, 0.01), 360),
+  };
+}
+
 function getShortLabel(title: string) {
   const words = title.replace(/\([^)]*\)/g, "").match(/[A-Za-z0-9]+/g) ?? [];
   return words
@@ -41,10 +49,9 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const regionRef = useRef<Region>(GHANA_REGION);
-  const zoomLevelRef = useRef(6);
-  const zoomAnimationRef = useRef(false);
   const useGoogle = canUseGoogleProvider();
   const [mapReady, setMapReady] = useState(false);
+  const [mapRegion, setMapRegion] = useState<Region>(GHANA_REGION);
   const [mapType, setMapType] = useState<MapTypeOption>(useGoogle ? "hybrid" : "satellite");
   const [selected, setSelected] = useState<Development | null>(null);
 
@@ -69,7 +76,7 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
       longitudeDelta: 0.3,
     };
     regionRef.current = next;
-    mapRef.current?.animateToRegion(next, 400);
+    setMapRegion(next);
   }, []);
 
   useEffect(() => {
@@ -79,23 +86,17 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   }, [fitAll, mapReady, sites]);
 
   const zoomIn = useCallback(() => {
-    if (!mapReady || !mapRef.current || zoomAnimationRef.current) return;
-    zoomAnimationRef.current = true;
-    zoomLevelRef.current = Math.min(20, zoomLevelRef.current + 1);
-    mapRef.current.animateCamera({ zoom: zoomLevelRef.current }, { duration: 250 });
-    setTimeout(() => {
-      zoomAnimationRef.current = false;
-    }, 300);
+    if (!mapReady) return;
+    const next = zoomRegion(regionRef.current, 0.5);
+    regionRef.current = next;
+    setMapRegion(next);
   }, [mapReady]);
 
   const zoomOut = useCallback(() => {
-    if (!mapReady || !mapRef.current || zoomAnimationRef.current) return;
-    zoomAnimationRef.current = true;
-    zoomLevelRef.current = Math.max(1, zoomLevelRef.current - 1);
-    mapRef.current.animateCamera({ zoom: zoomLevelRef.current }, { duration: 250 });
-    setTimeout(() => {
-      zoomAnimationRef.current = false;
-    }, 300);
+    if (!mapReady) return;
+    const next = zoomRegion(regionRef.current, 2);
+    regionRef.current = next;
+    setMapRegion(next);
   }, [mapReady]);
 
   const openDirections = useCallback((site: Development) => {
@@ -124,13 +125,10 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
         style={styles.map}
         provider={useGoogle ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
         mapType={effectiveMapType}
-        initialRegion={GHANA_REGION}
+        region={mapRegion}
         onRegionChangeComplete={(r) => {
           regionRef.current = r;
-          zoomLevelRef.current = Math.max(
-            1,
-            Math.min(20, Math.log2(360 / Math.max(r.longitudeDelta, 0.000001))),
-          );
+          setMapRegion(r);
         }}
         onMapReady={() => {
           setMapReady(true);

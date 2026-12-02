@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { Property } from '../types/property';
+import * as FileSystem from 'expo-file-system/legacy';
 
 export async function fetchUserProperties(userId: string) {
   const { data, error } = await supabase
@@ -100,15 +101,21 @@ export async function uploadPropertyImages(images: { uri: string }[]) {
     const ext = extension === "jpg" ? "jpeg" : extension;
     const path = `${Date.now()}-${Math.random().toString(36).substring(7)}.${extension}`;
     const contentType = `image/${ext}`;
-    const response = await fetch(img.uri);
-    if (!response.ok) {
-      throw new Error(`Could not read selected image (${response.status}).`);
+    const base64 = await FileSystem.readAsStringAsync(img.uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    if (!base64) {
+      throw new Error('Could not read selected image.');
     }
-    const blob = await response.blob();
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
 
     const { error } = await supabase.storage
       .from("houseListingImages")
-      .upload(path, blob, {
+      .upload(path, bytes.buffer, {
         contentType,
         upsert: false,
       });

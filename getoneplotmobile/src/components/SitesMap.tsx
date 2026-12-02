@@ -49,6 +49,7 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const regionRef = useRef<Region>(GHANA_REGION);
+  const zoomLockRef = useRef(false);
   const useGoogle = canUseGoogleProvider();
   const [mapReady, setMapReady] = useState(false);
   const [mapRegion, setMapRegion] = useState<Region>(GHANA_REGION);
@@ -86,17 +87,25 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   }, [fitAll, mapReady, sites]);
 
   const zoomIn = useCallback(() => {
-    if (!mapReady) return;
+    if (!mapReady || zoomLockRef.current) return;
+    zoomLockRef.current = true;
     const next = zoomRegion(regionRef.current, 0.5);
     regionRef.current = next;
     setMapRegion(next);
+    setTimeout(() => {
+      zoomLockRef.current = false;
+    }, 350);
   }, [mapReady]);
 
   const zoomOut = useCallback(() => {
-    if (!mapReady) return;
+    if (!mapReady || zoomLockRef.current) return;
+    zoomLockRef.current = true;
     const next = zoomRegion(regionRef.current, 2);
     regionRef.current = next;
     setMapRegion(next);
+    setTimeout(() => {
+      zoomLockRef.current = false;
+    }, 350);
   }, [mapReady]);
 
   const openDirections = useCallback((site: Development) => {

@@ -408,7 +408,7 @@ export default function ReservePlotScreen() {
           },
         ]}
       >
-        <Button title={`Send Bank Details • ${formatGhs(deposit)}`} onPress={submitReservationRequest} size="lg" fullWidth />
+        <Button title={`Reserve Plot • ${formatGhs(deposit)}`} onPress={submitReservationRequest} size="lg" fullWidth />
       </View>
     </View>
   );

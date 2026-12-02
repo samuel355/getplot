@@ -343,7 +343,11 @@ export default function CheckoutScreen() {
         ]}
       >
         <Button
-          title={processing ? "Submitting request..." : `Send Bank Details • ${formatGhs(total)}`}
+          title={
+            processing
+              ? "Submitting purchase request..."
+              : `Buy ${plots.length === 1 ? "Plot" : "Plots"} • ${formatGhs(total)}`
+          }
           onPress={submitBankDepositRequest}
           size="lg"
           fullWidth

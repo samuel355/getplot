@@ -1,4 +1,3 @@
-import { useAuth } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View, type TextStyle } from "react-native";
@@ -10,7 +9,6 @@ import { useCartStore } from "../../src/stores/cartStore";
 export default function CartScreen() {
   const { colors, spacing, borderRadius, fontWeight, fontSize, isDark } = useTheme();
   const router = useRouter();
-  const { isSignedIn } = useAuth();
   const { plots, removePlot, getTotal, clearCart } = useCartStore();
   const total = getTotal();
 
@@ -169,7 +167,7 @@ export default function CartScreen() {
 
         <Button
           title="Proceed to Checkout"
-          onPress={() => (isSignedIn ? router.push("/checkout") : router.push("/(auth)/sign-in"))}
+          onPress={() => router.push("/checkout")}
           style={{ marginTop: spacing.xl }}
           size="lg"
           fullWidth

@@ -1,4 +1,3 @@
-import { useAuth } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
@@ -51,7 +50,6 @@ export default function SiteMapScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { isSignedIn } = useAuth();
   const development = getDevelopment(slug || "");
   const [plots, setPlots] = useState<PlotFeature[]>([]);
   const [loading, setLoading] = useState(true);
@@ -154,17 +152,6 @@ export default function SiteMapScreen() {
   if (!development) {
     return null;
   }
-
-  const requireAuth = (action: () => void) => {
-    if (!isSignedIn) {
-      Alert.alert("Sign in required", "Please sign in to continue.", [
-        { text: "Cancel", style: "cancel" },
-        { text: "Sign In", onPress: () => router.push("/(auth)/sign-in") },
-      ]);
-      return;
-    }
-    action();
-  };
 
   const handlePlotUpdated = (updatedPlot: PlotFeature) => {
     setPlots((current) =>
@@ -307,30 +294,26 @@ export default function SiteMapScreen() {
         }}
         onBuy={() => {
           if (!selected) return;
-          requireAuth(() => {
-            setSelected(null);
-            router.push({
-              pathname: "/plot/buy",
-              params: {
-                id: selected.id,
-                slug: development.slug,
-                table: development.table,
-              },
-            });
+          setSelected(null);
+          router.push({
+            pathname: "/plot/buy",
+            params: {
+              id: selected.id,
+              slug: development.slug,
+              table: development.table,
+            },
           });
         }}
         onReserve={() => {
           if (!selected) return;
-          requireAuth(() => {
-            setSelected(null);
-            router.push({
-              pathname: "/plot/reserve",
-              params: {
-                id: selected.id,
-                slug: development.slug,
-                table: development.table,
-              },
-            });
+          setSelected(null);
+          router.push({
+            pathname: "/plot/reserve",
+            params: {
+              id: selected.id,
+              slug: development.slug,
+              table: development.table,
+            },
           });
         }}
         onExpressInterest={() => {

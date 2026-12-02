@@ -7,8 +7,8 @@ import { useUser } from "@clerk/clerk-expo";
 import { useRef } from "react";
 
 /**
- * Routes that require sign-in (checkout, buy/reserve plot, admin).
- * Public browsing stays on (tabs).
+ * Admin routes require sign-in. Checkout, plot purchase, and reservation
+ * requests are guest flows because payment is completed outside the app.
  */
 export default function ProtectedLayout() {
   const { colors, borderRadius, spacing, fontSize, fontWeight } = useTheme();

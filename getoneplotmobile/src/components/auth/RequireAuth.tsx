@@ -17,9 +17,11 @@ export function RequireAuth({ children }: Props) {
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const routeSegments = segments as readonly string[];
   const isGuestPurchaseFlow =
-    segments.includes('plot') &&
-    (segments.includes('buy') || segments.includes('reserve'));
+    routeSegments.includes('checkout') ||
+    (routeSegments.includes('plot') &&
+      (routeSegments.includes('buy') || routeSegments.includes('reserve')));
 
   useEffect(() => {
     if (!isLoaded) return;

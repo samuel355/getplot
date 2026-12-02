@@ -96,21 +96,21 @@ export async function uploadPropertyImages(images: { uri: string }[]) {
       continue;
     }
 
-    const filename = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
-    const ext = img.uri.split('.').pop();
-    const path = `${filename}.${ext}`;
+    const extension = img.uri.split("?")[0].split(".").pop()?.toLowerCase() || "jpg";
+    const ext = extension === "jpg" ? "jpeg" : extension;
+    const path = `${Date.now()}-${Math.random().toString(36).substring(7)}.${extension}`;
+    const contentType = `image/${ext}`;
+    const response = await fetch(img.uri);
+    if (!response.ok) {
+      throw new Error(`Could not read selected image (${response.status}).`);
+    }
+    const blob = await response.blob();
 
-    const formData = new FormData();
-    formData.append('file', {
-      uri: img.uri,
-      name: path,
-      type: `image/${ext}`,
-    } as any);
-
-    const { data, error } = await supabase.storage
-      .from('houseListingImages')
-      .upload(path, formData, {
-        contentType: `image/${ext}`,
+    const { error } = await supabase.storage
+      .from("houseListingImages")
+      .upload(path, blob, {
+        contentType,
+        upsert: false,
       });
 
     if (error) throw error;

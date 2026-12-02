@@ -290,6 +290,8 @@ export default function CheckoutScreen() {
           <Input
             label="Email Address"
             keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
             value={buyer.email}
             onChangeText={(v) => setBuyer({ ...buyer, email: v })}
             containerStyle={styles.inputSpacing}

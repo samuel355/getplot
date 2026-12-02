@@ -2,7 +2,7 @@ import { createClerkClient, verifyToken } from "@clerk/backend";
 import {
   resolveSuperadminUserId,
   transferPropertiesToSuperadmin,
-} from "../../../../lib/accountDeletion.js";
+} from "../../../src/lib/accountDeletion";
 
 const secretKey = process.env.CLERK_SECRET_KEY;
 const clerkClient = createClerkClient({ secretKey });

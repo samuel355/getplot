@@ -53,7 +53,7 @@ export function getPolygonRing(plot: PlotFeature): LatLng[] {
 }
 
 function ringToLatLng(ring: unknown[]): LatLng[] {
-  return ring
+  const coordinates = ring
     .filter((coordinate): coordinate is unknown[] => Array.isArray(coordinate) && coordinate.length >= 2)
     .map((coordinate) => ({
       latitude: Number(coordinate[1]),
@@ -66,6 +66,28 @@ function ringToLatLng(ring: unknown[]): LatLng[] {
         Math.abs(c.latitude) <= 90 &&
         Math.abs(c.longitude) <= 180,
     );
+
+  const deduplicated: LatLng[] = [];
+  for (const coordinate of coordinates) {
+    const previous = deduplicated[deduplicated.length - 1];
+    if (
+      !previous ||
+      previous.latitude !== coordinate.latitude ||
+      previous.longitude !== coordinate.longitude
+    ) {
+      deduplicated.push(coordinate);
+    }
+  }
+
+  if (deduplicated.length > 1) {
+    const first = deduplicated[0];
+    const last = deduplicated[deduplicated.length - 1];
+    if (first.latitude === last.latitude && first.longitude === last.longitude) {
+      deduplicated.pop();
+    }
+  }
+
+  return deduplicated.length >= 3 ? deduplicated : [];
 }
 
 export const calculateBoundingBox = (plot: PlotFeature) => {

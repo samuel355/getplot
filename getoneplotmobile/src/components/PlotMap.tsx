@@ -140,14 +140,17 @@ function PlotMapComponent({ development, plots, loading, onPlotPress, onRefresh 
     [plots],
   );
   const visiblePlots = useMemo(
-    // Show every plot at the initial fit-all zoom; cull to the viewport once zoomed in.
+    // Keep Google polygon mounts stable while zooming. Mounting/unmounting polygons
+    // during a native Google Maps camera update can crash GMSPolygon on iOS.
     () =>
-      getVisiblePlots(
-        preparedPlots,
-        region,
-        region.latitudeDelta >= initialRegion.latitudeDelta * 0.6,
-      ),
-    [preparedPlots, region, initialRegion],
+      useGoogle
+        ? preparedPlots.slice(0, MAX_RENDERED_PLOTS_OVERVIEW)
+        : getVisiblePlots(
+            preparedPlots,
+            region,
+            region.latitudeDelta >= initialRegion.latitudeDelta * 0.6,
+          ),
+    [preparedPlots, region, initialRegion, useGoogle],
   );
 
   useEffect(() => {

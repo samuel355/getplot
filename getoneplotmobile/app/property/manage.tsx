@@ -208,14 +208,17 @@ export default function ManagePropertyScreen() {
         images: uploadedUrls,
       };
 
-      await saveProperty(propertyToSave, user?.id || "");
+      const savedProperty = await saveProperty(propertyToSave, user?.id || "");
 
       // Refresh global store data
       usePropertyStore.getState().fetchProperties(1);
       if (user?.id) usePropertyStore.getState().fetchFavorites(user.id);
 
       Alert.alert("Success", "Property saved successfully.", [
-        { text: "OK", onPress: () => router.back() },
+        {
+          text: "OK",
+          onPress: () => router.replace(`/property/${savedProperty.id}`),
+        },
       ]);
     } catch (e) {
       Alert.alert("Error", e instanceof Error ? e.message : "Failed to save property.");

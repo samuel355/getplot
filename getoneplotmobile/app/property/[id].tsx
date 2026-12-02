@@ -56,6 +56,13 @@ export default function PropertyDetailScreen() {
   const isOwner = user?.id === property.user_id;
   const role = (user?.publicMetadata?.role as string) || "";
   const isPropertyAdmin = role === "admin" || role === "sysadmin";
+  const propertyStatus = property.status || "pending";
+  const statusVariant =
+    propertyStatus === "approved"
+      ? "success"
+      : propertyStatus === "rejected"
+        ? "error"
+        : "warning";
   const price =
     property.listing_type === "rent" || property.listing_type === "airbnb"
       ? property.rental_price
@@ -182,6 +189,10 @@ export default function PropertyDetailScreen() {
                   variant="primary"
                 />
               )}
+              <Badge
+                content={`Status: ${propertyStatus.replace(/_/g, " ")}`}
+                variant={statusVariant}
+              />
             </View>
             <Text
               style={[

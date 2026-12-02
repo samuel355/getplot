@@ -1,7 +1,7 @@
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -21,10 +21,8 @@ import { useApprovalStatus } from "../../src/hooks/useApprovalStatus";
 import { formatGhs } from "../../src/lib/plotService";
 import { usePropertyStore } from "../../src/stores/propertyStore";
 import { useAppStore } from "../../src/stores/appStore";
-import { deleteCurrentAccount } from "../../src/lib/api";
 import type { Property } from "../../src/types/property";
 import { Button } from "../../src/components/ui/Button";
-import { Loading } from "../../src/components/ui/Loading";
 
 const { width } = Dimensions.get("window");
 
@@ -49,13 +47,11 @@ export default function ProfileScreen() {
   const { colors, spacing, borderRadius, fontWeight, fontSize, isDark, themePreference } =
     useTheme();
   const { setTheme } = useAppStore();
-  const { isSignedIn, signOut, getToken } = useAuth();
+  const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
   const router = useRouter();
   const navigation = useNavigation();
   const favorites = usePropertyStore((s) => s.favorites);
-  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
-
   const { status, refresh, isRefreshing } = useApprovalStatus({ enabled: isSignedIn, poll: false });
   const role = status?.role || (user?.publicMetadata?.role as string) || "guest";
   const isApproved =
@@ -88,45 +84,8 @@ export default function ProfileScreen() {
     return <ProfileGuestAuth />;
   }
 
-  if (isDeletingAccount) {
-    return <Loading label="Deleting account" />;
-  }
-
   const handleOpenLink = async (url: string) => {
     await WebBrowser.openBrowserAsync(url);
-  };
-
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      "Delete Account",
-      "Are you sure you want to delete your account? This action is permanent and will remove all your data including saved properties and listings.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete My Account",
-          style: "destructive",
-          onPress: async () => {
-            setIsDeletingAccount(true);
-            try {
-              if (!user) {
-                throw new Error("Your account is not loaded. Please try again.");
-              }
-              await deleteCurrentAccount(getToken);
-              await signOut();
-              router.replace("/(tabs)");
-            } catch (error) {
-              Alert.alert(
-                "Delete Account Failed",
-                error instanceof Error
-                  ? error.message
-                  : "We could not delete your account. Please try again.",
-              );
-              setIsDeletingAccount(false);
-            }
-          },
-        },
-      ],
-    );
   };
 
   const getInitial = () => {
@@ -520,9 +479,18 @@ export default function ProfileScreen() {
             label="Sign Out"
             detail="Safely log out of your account"
             tone="danger"
-            onPress={async () => {
-              await signOut();
-              router.replace("/(tabs)");
+            onPress={() => {
+              Alert.alert("Sign Out", "Do you want to sign out of your account?", [
+                { text: "Cancel", style: "cancel" },
+                {
+                  text: "Sign Out",
+                  style: "destructive",
+                  onPress: async () => {
+                    await signOut();
+                    router.replace("/(tabs)");
+                  },
+                },
+              ]);
             }}
           />
         </View>
@@ -560,7 +528,7 @@ export default function ProfileScreen() {
             label="Delete Account"
             detail="Permanently remove your data"
             tone="danger"
-            onPress={handleDeleteAccount}
+            onPress={() => router.push("/account/delete")}
             isLast
           />
         </View>

@@ -63,7 +63,7 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
     }
     mapRef.current.fitToCoordinates(
       sites.map((s) => s.center),
-      { edgePadding: { top: 90, right: 60, bottom: 200, left: 60 }, animated: true },
+      { edgePadding: { top: 90, right: 60, bottom: 200, left: 60 }, animated: false },
     );
   }, [sites]);
 
@@ -139,7 +139,6 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
         }}
         onMapReady={() => {
           setMapReady(true);
-          fitAll();
         }}
         showsUserLocation={false}
         showsCompass={false}

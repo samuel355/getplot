@@ -1,7 +1,7 @@
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
-import { useCallback, useLayoutEffect } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -23,6 +23,7 @@ import { usePropertyStore } from "../../src/stores/propertyStore";
 import { useAppStore } from "../../src/stores/appStore";
 import type { Property } from "../../src/types/property";
 import { Button } from "../../src/components/ui/Button";
+import { Loading } from "../../src/components/ui/Loading";
 
 const { width } = Dimensions.get("window");
 
@@ -52,6 +53,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const favorites = usePropertyStore((s) => s.favorites);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const { status, refresh, isRefreshing } = useApprovalStatus({ enabled: isSignedIn, poll: false });
   const role = status?.role || (user?.publicMetadata?.role as string) || "guest";
   const isApproved =
@@ -82,6 +84,10 @@ export default function ProfileScreen() {
 
   if (!isSignedIn) {
     return <ProfileGuestAuth />;
+  }
+
+  if (isSigningOut) {
+    return <Loading label="Signing out" />;
   }
 
   const handleOpenLink = async (url: string) => {
@@ -486,8 +492,17 @@ export default function ProfileScreen() {
                   text: "Sign Out",
                   style: "destructive",
                   onPress: async () => {
-                    await signOut();
-                    router.replace("/(tabs)");
+                    setIsSigningOut(true);
+                    try {
+                      await signOut();
+                      router.replace("/(tabs)");
+                    } catch (error) {
+                      setIsSigningOut(false);
+                      Alert.alert(
+                        "Sign Out Failed",
+                        error instanceof Error ? error.message : "Could not sign out. Please try again.",
+                      );
+                    }
                   },
                 },
               ]);

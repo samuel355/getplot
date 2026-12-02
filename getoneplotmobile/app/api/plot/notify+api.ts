@@ -149,29 +149,40 @@ export async function POST(request: Request) {
       },
     });
 
-    const pdfBuffer = await buildPlotPdf({
-      firstname,
-      lastname,
-      plotArea,
-      amount,
-      plotDetails,
-      plotSize,
-      type: type === "reserve" ? "reserve" : "buy",
-    });
+    let pdfBuffer: Buffer | null = null;
+    try {
+      pdfBuffer = await buildPlotPdf({
+        firstname,
+        lastname,
+        plotArea,
+        amount,
+        plotDetails,
+        plotSize,
+        type: type === "reserve" ? "reserve" : "buy",
+      });
+    } catch (error) {
+      console.error("Could not generate plot PDF attachment; sending HTML email only:", error);
+    }
 
-    await transporter.sendMail({
+    const message = {
       from: `"Get One Plot" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to: to,
       subject: type === 'reserve' ? "Plot Reservation Details" : "Plot Purchase Details",
       html,
-      attachments: [
-        {
-          filename: "plot_details.pdf",
-          content: pdfBuffer,
-          contentType: "application/pdf",
-        },
-      ],
-    });
+      ...(pdfBuffer
+        ? {
+            attachments: [
+              {
+                filename: "plot_details.pdf",
+                content: pdfBuffer,
+                contentType: "application/pdf",
+              },
+            ],
+          }
+        : {}),
+    };
+
+    await transporter.sendMail(message);
 
     return Response.json({ success: true });
   } catch (error: any) {

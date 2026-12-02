@@ -346,6 +346,7 @@ export default function BuyPlotScreen() {
         <Button
           title={`Buy Plot • ${formatGhs(buyer.plotTotalAmount)}`}
           onPress={submitBankDepositRequest}
+          loading={processing}
           size="lg"
           fullWidth
         />

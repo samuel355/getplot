@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Pressable,
   SectionList,
@@ -56,12 +56,19 @@ async function fetchPlotCounts(development: Development): Promise<PlotCounts> {
 export default function SitesScreen() {
   const { colors, spacing, fontSize, fontWeight, borderRadius, isDark } = useTheme();
   const router = useRouter();
+  const { view: requestedView } = useLocalSearchParams<{ view?: string }>();
   const insets = useSafeAreaInsets();
-  const [view, setView] = useState<SiteView>("list");
+  const [view, setView] = useState<SiteView>(requestedView === "map" ? "map" : "list");
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("All");
   const [counts, setCounts] = useState<Record<string, PlotCounts>>({});
   const [countsLoading, setCountsLoading] = useState(true);
+
+  useEffect(() => {
+    if (requestedView === "map") {
+      setView("map");
+    }
+  }, [requestedView]);
 
   useEffect(() => {
     let alive = true;

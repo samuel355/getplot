@@ -44,9 +44,10 @@ function statusKey(status?: string | null): Exclude<StatusFilter, "all"> | "othe
 
 export default function SiteMapScreen() {
   const { colors, fontSize, spacing, fontWeight } = useTheme();
-  const params = useLocalSearchParams<{ slug: string; returnTo?: string }>();
+  const params = useLocalSearchParams<{ slug: string; returnTo?: string; plotId?: string }>();
   const slug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
   const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
+  const plotId = Array.isArray(params.plotId) ? params.plotId[0] : params.plotId;
   const router = useRouter();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -117,6 +118,9 @@ export default function SiteMapScreen() {
     try {
       const data = await fetchPlotsForTable(development.table);
       setPlots(data);
+      if (plotId) {
+        setSelected(data.find((plot) => plot.id === plotId) ?? null);
+      }
       if (data.length === 0) {
         setFetchError("No plots found for this development.");
       }
@@ -125,7 +129,7 @@ export default function SiteMapScreen() {
     } finally {
       setLoading(false);
     }
-  }, [development]);
+  }, [development, plotId]);
 
   useEffect(() => {
     loadPlots();

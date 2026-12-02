@@ -242,7 +242,12 @@ export default function HomeScreen() {
               styles.iconBtn,
               { borderColor: colors.border, backgroundColor: colors.surface },
             ]}
-            onPress={() => router.push("/(tabs)/sites")}
+            onPress={() =>
+              router.push({
+                pathname: "/(tabs)/sites",
+                params: { view: "map" },
+              })
+            }
           >
             <Ionicons name="map-outline" size={22} color={colors.text} />
           </Pressable>

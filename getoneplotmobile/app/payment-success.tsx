@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/clerk-expo";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View, type TextStyle, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export default function PaymentSuccessScreen() {
   const { colors, spacing, borderRadius, fontWeight, fontSize, isDark } = useTheme();
   const router = useRouter();
+  const { isSignedIn } = useAuth();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     type: "buy" | "reserve";
@@ -130,13 +132,15 @@ export default function PaymentSuccessScreen() {
             size="lg"
             fullWidth
           />
-          <Button
-            title="Back to Dashboard"
-            variant="outline"
-            onPress={() => router.replace("/(tabs)")}
-            size="lg"
-            fullWidth
-          />
+          {isSignedIn ? (
+            <Button
+              title="Go to Profile"
+              variant="outline"
+              onPress={() => router.replace("/(tabs)/profile")}
+              size="lg"
+              fullWidth
+            />
+          ) : null}
         </View>
       </ScrollView>
     </View>

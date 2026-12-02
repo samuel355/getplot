@@ -48,10 +48,23 @@ export function OAuthButtons({ mode, onError }: Props) {
         }
       }
 
-      const msg = "Additional verification is required. Try email sign-in instead.";
-      setError(msg);
-      onError?.(msg);
+      if (signIn?.status === "needs_second_factor") {
+        const msg = "Additional verification is required. Try email sign-in instead.";
+        setError(msg);
+        onError?.(msg);
+      }
     } catch (e) {
+      const errorCode =
+        e && typeof e === "object" && "code" in e
+          ? String((e as { code?: unknown }).code || "")
+          : "";
+      const errorMessage = e instanceof Error ? e.message : "";
+      if (
+        errorCode === "ERR_WEB_BROWSER_DISMISSED" ||
+        /cancelled|canceled|dismissed|closed/i.test(errorMessage)
+      ) {
+        return;
+      }
       const msg = formatClerkError(e);
       setError(msg);
       onError?.(msg);

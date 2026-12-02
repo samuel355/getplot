@@ -413,6 +413,13 @@ export default function ProfileScreen() {
             },
           ]}
         >
+          <ActionRow
+            icon="heart-circle-outline"
+            label="My Plot Interests"
+            detail="View plots you have asked about"
+            onPress={() => router.push("/plot/interests")}
+            tone="accent"
+          />
           {canManageListings ? (
             <>
               <ActionRow

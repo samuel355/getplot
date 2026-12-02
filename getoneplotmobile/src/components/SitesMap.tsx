@@ -29,8 +29,8 @@ const GHANA_REGION: Region = {
 function zoomRegion(region: Region, factor: number): Region {
   return {
     ...region,
-    latitudeDelta: Math.max(region.latitudeDelta * factor, 0.01),
-    longitudeDelta: Math.max(region.longitudeDelta * factor, 0.01),
+    latitudeDelta: Math.min(Math.max(region.latitudeDelta * factor, 0.01), 180),
+    longitudeDelta: Math.min(Math.max(region.longitudeDelta * factor, 0.01), 360),
   };
 }
 
@@ -85,16 +85,18 @@ function SitesMapComponent({ sites, counts, countsLoading }: Props) {
   }, [fitAll, mapReady, sites]);
 
   const zoomIn = useCallback(() => {
+    if (!mapReady || !mapRef.current) return;
     const next = zoomRegion(regionRef.current, 0.5);
     regionRef.current = next;
     mapRef.current?.animateToRegion(next, 250);
-  }, []);
+  }, [mapReady]);
 
   const zoomOut = useCallback(() => {
+    if (!mapReady || !mapRef.current) return;
     const next = zoomRegion(regionRef.current, 2);
     regionRef.current = next;
     mapRef.current?.animateToRegion(next, 250);
-  }, []);
+  }, [mapReady]);
 
   const openDirections = useCallback((site: Development) => {
     const { latitude, longitude } = site.center;

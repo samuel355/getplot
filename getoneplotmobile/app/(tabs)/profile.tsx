@@ -427,7 +427,7 @@ export default function ProfileScreen() {
               icon="time-outline"
               label="Awaiting authorization"
               detail="An administrator must assign a listing role before you can add properties"
-              onPress={() => refresh()}
+              onPress={() => router.push("/approval")}
               tone="accent"
               rightElement={
                 isRefreshing ? (

@@ -1,4 +1,8 @@
 import { createClerkClient, verifyToken } from "@clerk/backend";
+import {
+  resolveSuperadminUserId,
+  transferPropertiesToSuperadmin,
+} from "../../../../lib/accountDeletion.js";
 
 const secretKey = process.env.CLERK_SECRET_KEY;
 const clerkClient = createClerkClient({ secretKey });
@@ -17,6 +21,8 @@ export async function DELETE(request: Request) {
       return Response.json({ error: "Invalid or expired session" }, { status: 401 });
     }
 
+    const superadminUserId = await resolveSuperadminUserId(clerkClient, userId);
+    await transferPropertiesToSuperadmin(userId, superadminUserId);
     await clerkClient.users.deleteUser(userId);
     return Response.json({ success: true });
   } catch (error) {

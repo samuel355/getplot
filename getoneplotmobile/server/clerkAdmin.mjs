@@ -1,4 +1,8 @@
 import { createClerkClient } from "@clerk/backend";
+import {
+  resolveSuperadminUserId,
+  transferPropertiesToSuperadmin,
+} from "../../lib/accountDeletion.js";
 
 function getClerkConfig() {
   return {
@@ -139,6 +143,8 @@ export async function handleDeleteAccount(request) {
     const userId = requestState.toAuth().userId;
     if (!userId) return json({ error: "Invalid or expired session" }, 401);
 
+    const superadminUserId = await resolveSuperadminUserId(client, userId);
+    await transferPropertiesToSuperadmin(userId, superadminUserId);
     await client.users.deleteUser(userId);
     return json({ success: true }, 200);
   } catch (error) {

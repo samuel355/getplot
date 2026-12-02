@@ -60,7 +60,10 @@ export function SignInForm({ onSwitchToSignUp, showSwitchLink = true, onStepChan
         router.replace('/approval');
       } else {
         setMessage({
-          text: 'Additional verification is required for this account. Contact support if this persists.',
+          text:
+            result.status === 'needs_second_factor'
+              ? 'Additional verification is required for this account.'
+              : 'We could not complete sign in. Please check your details or create a new account.',
           variant: 'info',
         });
       }

@@ -58,7 +58,18 @@ export function getPostApprovalRoute(role?: string): string {
 
 export function formatClerkError(error: unknown): string {
   if (error && typeof error === 'object' && 'errors' in error) {
-    const errs = (error as { errors: { message?: string; longMessage?: string }[] }).errors;
+    const errs = (
+      error as {
+        errors: { code?: string; message?: string; longMessage?: string }[];
+      }
+    ).errors;
+    const code = errs?.[0]?.code;
+    if (code === 'form_identifier_not_found') {
+      return 'No account was found with this email. Please create an account first.';
+    }
+    if (code === 'form_password_incorrect') {
+      return 'The email or password is incorrect.';
+    }
     if (errs?.[0]?.longMessage) return errs[0].longMessage;
     if (errs?.[0]?.message) return errs[0].message;
   }

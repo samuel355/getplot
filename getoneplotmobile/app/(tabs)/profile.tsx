@@ -1,9 +1,9 @@
 import { useAuth, useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useRouter } from "expo-router";
-import { useLayoutEffect } from "react";
-import { useState } from "react";
+import { useFocusEffect, useNavigation, useRouter } from "expo-router";
+import { useCallback, useLayoutEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
   const favorites = usePropertyStore((s) => s.favorites);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
-  const { status } = useApprovalStatus({ enabled: isSignedIn, poll: false });
+  const { status, refresh, isRefreshing } = useApprovalStatus({ enabled: isSignedIn, poll: false });
   const role = status?.role || (user?.publicMetadata?.role as string) || "guest";
   const isApproved =
     status?.isApproved ??
@@ -75,6 +75,14 @@ export default function ProfileScreen() {
       headerShown: false,
     });
   }, [isSignedIn, navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (isSignedIn) {
+        refresh({ silent: true });
+      }
+    }, [isSignedIn, refresh]),
+  );
 
   if (!isSignedIn) {
     return <ProfileGuestAuth />;
@@ -460,8 +468,15 @@ export default function ProfileScreen() {
               icon="time-outline"
               label="Awaiting authorization"
               detail="An administrator must assign a listing role before you can add properties"
-              onPress={() => router.push("/approval")}
+              onPress={() => refresh()}
               tone="accent"
+              rightElement={
+                isRefreshing ? (
+                  <ActivityIndicator size="small" color={colors.primaryAccent} />
+                ) : (
+                  <Ionicons name="refresh-outline" size={18} color={colors.primaryAccent} />
+                )
+              }
             />
           )}
           {isAdmin && (role === "admin" || role === "sysadmin") ? (

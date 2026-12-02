@@ -92,7 +92,8 @@ export async function checkApprovalStatus(getToken: () => Promise<string | null>
   lastChecked?: string;
 }> {
   const token = await getToken();
-  return fetchMobileApi("/api/approval-status", {
+  return fetchMobileApi(`/api/approval-status?ts=${Date.now()}`, {
+    cache: "no-store",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 }

@@ -51,7 +51,7 @@ export async function GET(request: Request) {
 
     console.log("[Mobile API /users] User authorized, fetching users list from Clerk...");
     const startClerkCall = Date.now();
-    const users = await clerkClient.users.getUserList();
+    const users = await clerkClient.users.getUserList({ limit: 100 });
     console.log("[Mobile API /users] Clerk getUserList completed in", Date.now() - startClerkCall, "ms");
     console.log("[Mobile API /users] Users returned:", users.data?.length || 0);
 

@@ -12,7 +12,7 @@ import { formatClerkError } from '../../lib/auth';
 import { sendCompanyAlert } from '../../lib/notificationService';
 import { colors, fontSize, spacing } from '../../constants/theme';
 
-const SIGN_UP_STEPS = ['Your details', 'Verify email'];
+const SIGN_UP_STEPS = ['Your details', 'Verify email', 'Username'];
 
 type Props = {
   onSwitchToSignIn?: () => void;
@@ -32,9 +32,12 @@ export function SignUpForm({
   const [showPassword, setShowPassword] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
   const [pendingVerification, setPendingVerification] = useState(false);
+  const [usernameRequired, setUsernameRequired] = useState(false);
   const [code, setCode] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [message, setMessage] = useState<{
     text: string;
     variant: 'error' | 'success' | 'info';
@@ -45,6 +48,14 @@ export function SignUpForm({
   useEffect(() => {
     onVerificationChange?.(pendingVerification, pendingVerification ? email : '');
   }, [pendingVerification, onVerificationChange]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const onSignUp = async () => {
     if (!isLoaded) return;
@@ -67,6 +78,7 @@ export function SignUpForm({
       });
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setPendingVerification(true);
+      setResendCooldown(60);
       setMessage({
         text: 'We sent a verification code to your email.',
         variant: 'success',
@@ -80,10 +92,12 @@ export function SignUpForm({
 
   const onResendCode = async () => {
     if (!isLoaded || !signUp) return;
+    if (resendCooldown > 0) return;
     clearMessage();
     setLoading(true);
     try {
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      setResendCooldown(60);
       setMessage({ text: 'A new verification code has been sent.', variant: 'success' });
     } catch (e) {
       setMessage({ text: formatClerkError(e), variant: 'error' });
@@ -102,9 +116,32 @@ export function SignUpForm({
     setLoading(true);
     try {
       const result = await signUp.attemptEmailAddressVerification({ code: code.trim() });
-      if (result.createdSessionId) {
-        await setActive({ session: result.createdSessionId });
+      const missingFields =
+        'missingFields' in result && Array.isArray(result.missingFields)
+          ? result.missingFields
+          : [];
+
+      if (missingFields.includes('username')) {
+        setUsernameRequired(true);
+        setMessage({
+          text: 'Email verified. Choose a username to finish creating your account.',
+          variant: 'success',
+        });
+        return;
       }
+
+      if (result.status !== 'complete' || !result.createdSessionId) {
+        const detail = missingFields.length
+          ? ` Missing: ${missingFields.join(', ')}.`
+          : '';
+        setMessage({
+          text: `Email verified, but account setup is incomplete.${detail} Please complete the required details and try again.`,
+          variant: 'error',
+        });
+        return;
+      }
+
+      await setActive({ session: result.createdSessionId });
 
       sendCompanyAlert({
         subject: `New user signup needs authorization: ${firstName.trim()} ${lastName.trim()}`,
@@ -117,11 +154,50 @@ export function SignUpForm({
         ].join('\n'),
       }).catch((alertErr) => console.log('Signup company alert error:', alertErr));
 
+      router.replace('/(tabs)/profile');
+    } catch (e) {
+      setMessage({ text: formatClerkError(e), variant: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onCompleteUsername = async () => {
+    if (!isLoaded || !signUp) return;
+    clearMessage();
+    const normalizedUsername = username.trim().toLowerCase();
+    if (!/^[a-z0-9._-]{3,30}$/.test(normalizedUsername)) {
       setMessage({
-        text: 'Email verified. You can browse while an administrator assigns your account role.',
-        variant: 'success',
+        text: 'Choose a username with 3–30 lowercase letters, numbers, dots, underscores, or hyphens.',
+        variant: 'error',
       });
-      router.replace('/(tabs)');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const result = await signUp.update({ username: normalizedUsername });
+      if (result.status !== 'complete' || !result.createdSessionId) {
+        setMessage({
+          text: 'Your username was not accepted yet. Please choose another username.',
+          variant: 'error',
+        });
+        return;
+      }
+
+      await setActive({ session: result.createdSessionId });
+      sendCompanyAlert({
+        subject: `New user signup needs authorization: ${firstName.trim()} ${lastName.trim()}`,
+        message: [
+          'New user signup needs authorization',
+          `Name: ${firstName.trim()} ${lastName.trim()}`,
+          `Username: ${normalizedUsername}`,
+          `Email: ${email.trim()}`,
+          'Source: Mobile app email signup',
+          'Assign an approved role from the admin users dashboard.',
+        ].join('\n'),
+      }).catch((alertErr) => console.log('Signup company alert error:', alertErr));
+      router.replace('/(tabs)/profile');
     } catch (e) {
       setMessage({ text: formatClerkError(e), variant: 'error' });
     } finally {
@@ -131,7 +207,10 @@ export function SignUpForm({
 
   return (
     <>
-      <AuthStepIndicator steps={SIGN_UP_STEPS} current={pendingVerification ? 1 : 0} />
+      <AuthStepIndicator
+        steps={SIGN_UP_STEPS}
+        current={usernameRequired ? 2 : pendingVerification ? 1 : 0}
+      />
 
       {message ? <AuthMessage message={message.text} variant={message.variant} /> : null}
 
@@ -198,24 +277,66 @@ export function SignUpForm({
         </>
       ) : (
         <View style={viewStyles.actions}>
-          <Input
-            label="Verification code"
-            value={code}
-            onChangeText={setCode}
-            keyboardType="number-pad"
-            placeholder="6-digit code"
-            maxLength={6}
-            icon={<Ionicons name="shield-checkmark-outline" size={20} color={colors.textMuted} />}
-          />
-          <Button title="Verify email" onPress={onVerify} loading={loading} fullWidth size="lg" />
-          <Button title="Resend code" variant="ghost" onPress={onResendCode} loading={loading} />
+          <Text style={textStyles.verificationEmail}>
+            Verification email: <Text style={textStyles.verificationEmailValue}>{email}</Text>
+          </Text>
+          {usernameRequired ? (
+            <>
+              <Input
+                label="Choose a username"
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+                keyboardType="default"
+                textContentType="username"
+                autoComplete="username"
+                placeholder="e.g. ama.osei"
+                icon={<Ionicons name="at-outline" size={20} color={colors.textMuted} />}
+              />
+              <Text style={textStyles.usernameHint}>
+                Use 3–30 lowercase letters, numbers, dots, underscores, or hyphens.
+              </Text>
+              <Button
+                title="Complete account"
+                onPress={onCompleteUsername}
+                loading={loading}
+                fullWidth
+                size="lg"
+              />
+            </>
+          ) : (
+            <>
+              <Input
+                label="Verification code"
+                value={code}
+                onChangeText={setCode}
+                keyboardType="number-pad"
+                placeholder="6-digit code"
+                maxLength={6}
+                icon={<Ionicons name="shield-checkmark-outline" size={20} color={colors.textMuted} />}
+              />
+              <Button title="Verify email" onPress={onVerify} loading={loading} fullWidth size="lg" />
+              <Button
+                title={resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend code'}
+                variant="ghost"
+                onPress={onResendCode}
+                loading={loading}
+                disabled={resendCooldown > 0}
+              />
+            </>
+          )}
           <Button
             title="Edit email"
             variant="outline"
             onPress={() => {
               clearMessage();
               setPendingVerification(false);
+              setUsernameRequired(false);
               setCode('');
+              setUsername('');
+              setResendCooldown(0);
             }}
           />
         </View>
@@ -275,4 +396,18 @@ const textStyles = StyleSheet.create({
     fontSize: fontSize.sm,
   },
   link: { color: colors.primaryAccent, fontWeight: '700' },
+  verificationEmail: {
+    color: colors.textMuted,
+    fontSize: fontSize.xs,
+    marginBottom: spacing.xs,
+  },
+  verificationEmailValue: {
+    color: colors.textSecondary,
+    fontWeight: '600',
+  },
+  usernameHint: {
+    color: colors.textMuted,
+    fontSize: fontSize.xs,
+    marginTop: -spacing.xs,
+  },
 });

@@ -90,7 +90,7 @@ export async function handleGetUsers(request) {
     return json({ error: auth.error }, auth.status);
   }
 
-  const users = await getClerkClient().users.getUserList();
+  const users = await getClerkClient().users.getUserList({ limit: 100 });
   return json(users, 200);
 }
 

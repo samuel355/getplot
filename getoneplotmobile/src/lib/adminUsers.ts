@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
+import { fetchMobileApi } from "./api";
 
 const ADMIN_API_PORT = 8787;
 
@@ -94,8 +95,8 @@ async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export async function fetchAdminUsers(token: string | null) {
-  return adminFetch<AdminUsersResponse>("/api/users", {
-    method: "GET",
+  return fetchMobileApi<AdminUsersResponse>("/api/users", {
+    cache: "no-store",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 }
@@ -104,7 +105,7 @@ export async function updateAdminUser(
   token: string | null,
   body: { userId: string; newRole?: string; area?: string; banned?: boolean },
 ) {
-  return adminFetch("/api/admin/update-user", {
+  return fetchMobileApi("/api/admin/update-user", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

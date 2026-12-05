@@ -78,11 +78,11 @@ export default function DeleteAccountScreen() {
           },
         ]}
       >
-        Delete your account?
+        Manage account
       </Text>
       <Text style={[styles.description, { color: colors.textSecondary, fontSize: fontSize.md }]}>
-        This permanently removes your account and cannot be undone. You will be signed out
-        immediately.
+        Review account options below. Signing out only ends your current session and does not
+        delete your account.
       </Text>
       <View
         style={[
@@ -98,10 +98,11 @@ export default function DeleteAccountScreen() {
         ]}
       >
         <Text style={[styles.noticeTitle, { color: colors.text, fontSize: fontSize.md }]}>
-          Your listed properties
+          Danger Zone
         </Text>
         <Text style={[styles.noticeText, { color: colors.textSecondary, fontSize: fontSize.sm }]}>
-          Any properties you listed will be transferred to the superadmin so they are not lost.
+          Permanently deleting your account cannot be undone. Any properties you listed will be
+          transferred to the superadmin so they are not lost.
         </Text>
       </View>
       <Button title="Keep My Account" variant="outline" fullWidth onPress={() => router.back()} />

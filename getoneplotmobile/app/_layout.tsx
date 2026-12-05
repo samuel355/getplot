@@ -13,7 +13,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {
   // It's ok if this fails, the splash screen might already be hidden
 });
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
+const publishableKey =
+  process.env.EXPO_PUBLIC_MOBILE_CLERK_PUBLISHABLE_KEY ||
+  process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
 /**
  * Mirrors web ClerkProvider (app/layout.jsx):

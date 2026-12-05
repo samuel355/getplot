@@ -119,6 +119,16 @@ export default function AdminUsersScreen() {
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
 
+  const getAdminToken = useCallback(async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const token =
+        (await getTokenRef.current({ skipCache: true })) || (await getTokenRef.current());
+      if (token) return token;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    return null;
+  }, []);
+
   const applyUsersFromApi = useCallback(async (token: string) => {
     const payload = await fetchAdminUsers(token);
     const usersData = Array.isArray(payload) ? payload : payload?.data;
@@ -143,7 +153,7 @@ export default function AdminUsersScreen() {
         }
       }
 
-      const token = await getTokenRef.current({ skipCache: true });
+      const token = await getAdminToken();
       if (!token) throw new Error("Not authenticated. Sign in again.");
       await applyUsersFromApi(token);
     } catch (err: unknown) {
@@ -157,7 +167,7 @@ export default function AdminUsersScreen() {
     } finally {
       setLoading(false);
     }
-  }, [applyUsersFromApi]);
+  }, [applyUsersFromApi, getAdminToken]);
 
   /** Full reload from API — used by refresh button and pull-to-refresh */
   const handleRefresh = useCallback(async () => {
@@ -168,7 +178,7 @@ export default function AdminUsersScreen() {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
 
     try {
-      const token = await getTokenRef.current({ skipCache: true });
+      const token = await getAdminToken();
       if (!token) throw new Error("Not authenticated. Sign in again.");
       await applyUsersFromApi(token);
     } catch (err: unknown) {
@@ -183,7 +193,7 @@ export default function AdminUsersScreen() {
       refreshInFlight.current = false;
       setRefreshing(false);
     }
-  }, [applyUsersFromApi]);
+  }, [applyUsersFromApi, getAdminToken]);
 
   useEffect(() => {
     if (!isLoaded) return;

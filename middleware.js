@@ -20,8 +20,9 @@ export default clerkMiddleware(async (auth, req) => {
   }
 
   const { userId } = await auth();
+  const hasBearerToken = req.headers.get("authorization")?.startsWith("Bearer ");
 
-  if (isProtectedRoute(req) && !userId) {
+  if (isProtectedRoute(req) && !userId && !hasBearerToken) {
     if (req.nextUrl.pathname.startsWith("/api")) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }

@@ -3,12 +3,19 @@ import { Platform } from "react-native";
 
 const ADMIN_API_PORT = 8787;
 
-/** Mobile-only admin API (server/index.mjs), not the Next.js web app. */
+/** Resolve the admin API origin for local development and released builds. */
 export function getMobileAdminApiOrigin(): string {
   const configured = process.env.EXPO_PUBLIC_MOBILE_API_URL;
   if (configured) return configured.replace(/\/$/, "");
 
-  // Reuse the same LAN host as Metro (EXPO_PUBLIC_API_URL), different port
+  // Released builds use the deployed Expo API routes directly.
+  if (!__DEV__) {
+    const productionApi =
+      process.env.EXPO_PUBLIC_API_URL || process.env.EXPO_PUBLIC_APP_URL;
+    if (productionApi) return productionApi.replace(/\/$/, "");
+  }
+
+  // Local development uses the standalone admin server on port 8787.
   const metroApi = process.env.EXPO_PUBLIC_API_URL;
   if (metroApi) {
     try {

@@ -4,10 +4,12 @@ import {
   resolveSuperadminUserId,
   transferPropertiesToSuperadmin,
 } from "@/lib/accountDeletion";
+import { getBearerUserId } from "@/lib/mobileAuth";
 
-export async function DELETE() {
+export async function DELETE(request) {
   try {
-    const { userId } = await auth();
+    const { userId: sessionUserId } = await auth();
+    const userId = (await getBearerUserId(request)) || sessionUserId;
     if (!userId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }

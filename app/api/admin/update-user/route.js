@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { getBearerUserId } from "@/lib/mobileAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ const LAND_MANAGEMENT_ROLES = ["chief", "chief_asst", "land_manager"];
 export async function POST(request) {
   try {
     const authObj = await auth();
-    const { userId: requesterId } = authObj;
+    const requesterId = (await getBearerUserId(request)) || authObj.userId;
 
     if (!requesterId) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });

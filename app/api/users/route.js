@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser, clerkClient, auth } from "@clerk/nextjs/server";
 import { getOrSetCache } from "@/lib/redis";
+import { getBearerUserId } from "@/lib/mobileAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export async function GET(request) {
   try {
     // Mobile / API callers: auth() handles both Bearer token and session cookie in Next.js
     const authObj = await auth();
-    let userId = authObj.userId;
+    let userId = (await getBearerUserId(request)) || authObj.userId;
     let user = null;
 
     if (userId) {

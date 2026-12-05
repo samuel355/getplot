@@ -59,6 +59,12 @@ async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const timeout = setTimeout(() => controller.abort(), 15000);
   let res: Response;
   try {
+    if (__DEV__) {
+      console.log(
+        "[AdminUsers] Authorization header:",
+        new Headers(init.headers).has("Authorization") ? "present" : "missing",
+      );
+    }
     res = await fetch(url, { ...init, signal: init.signal ?? controller.signal });
   } catch (error) {
     if (error && typeof error === "object" && "name" in error && error.name === "AbortError") {
@@ -80,6 +86,13 @@ async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   const data = (await res.json()) as T & { error?: string };
+  if (__DEV__) {
+    console.log("[AdminUsers] response:", {
+      status: res.status,
+      ok: res.ok,
+      error: data?.error || null,
+    });
+  }
   if (!res.ok) {
     throw new Error(data?.error || `Request failed (${res.status})`);
   }

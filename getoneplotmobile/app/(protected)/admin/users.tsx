@@ -158,6 +158,9 @@ export default function AdminUsersScreen() {
       await applyUsersFromApi(token);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
+      if (__DEV__) {
+        console.error("[AdminUsers] load failed:", msg);
+      }
       if (msg.includes("401")) setError("Unauthorized. Admin access required.");
       else if (msg.includes("403") || msg.toLowerCase().includes("forbidden")) {
         setError("Forbidden. Admin access required.");
@@ -183,6 +186,9 @@ export default function AdminUsersScreen() {
       await applyUsersFromApi(token);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
+      if (__DEV__) {
+        console.error("[AdminUsers] refresh failed:", msg);
+      }
       if (msg.includes("401")) setError("Unauthorized. Admin access required.");
       else if (msg.includes("403") || msg.toLowerCase().includes("forbidden")) {
         setError("Forbidden. Admin access required.");

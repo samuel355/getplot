@@ -560,8 +560,8 @@ export default function AdminUsersScreen() {
                 <Ionicons name="create-outline" size={19} color={colors.primary} />
               </View>
               <View style={styles.menuItemCopy}>
-                <Text style={styles.menuItemTitle}>Edit role</Text>
-                <Text style={styles.menuItemSubtitle}>Change access permissions</Text>
+                <Text style={styles.menuItemTitle}>Edit user</Text>
+                <Text style={styles.menuItemSubtitle}>Update name, username, role, or password</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
             </Pressable>

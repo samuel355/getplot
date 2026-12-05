@@ -56,7 +56,6 @@ export async function POST(request) {
     if (!plot) return Response.json({ error: "Plot not found" }, { status: 404 });
 
     const { error } = await supabase.from(interestTable).insert({
-      plotId,
       firstname: customer.firstname,
       lastname: customer.lastname,
       email: customer.email,
@@ -66,7 +65,6 @@ export async function POST(request) {
       plot_number: plot.properties?.Plot_No,
       plot_name: siteName || "Standard Development",
       plot_amount: plot.plotTotalAmount,
-      plot_details: plot,
     });
 
     if (error) throw error;

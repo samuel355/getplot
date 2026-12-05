@@ -6,11 +6,11 @@ const ADMIN_API_PORT = 8787;
 /** Resolve the admin API origin for local development and released builds. */
 export function getMobileAdminApiOrigin(): string {
   const configured = process.env.EXPO_PUBLIC_MOBILE_API_URL;
-  if (configured) return configured.replace(/\/$/, "");
+  if (configured) return normalizeApiOrigin(configured);
 
   // Use the same configured API origin in local development and released builds.
   const apiOrigin = process.env.EXPO_PUBLIC_API_URL || process.env.EXPO_PUBLIC_APP_URL;
-  if (apiOrigin) return apiOrigin.replace(/\/$/, "");
+  if (apiOrigin) return normalizeApiOrigin(apiOrigin);
 
   // Fallback for environments without an explicit API origin.
   if (!Constants.isDevice) {
@@ -18,6 +18,13 @@ export function getMobileAdminApiOrigin(): string {
       return `http://10.0.2.2:${ADMIN_API_PORT}`;
     }
     return `http://127.0.0.1:${ADMIN_API_PORT}`;
+  }
+
+  function normalizeApiOrigin(origin: string) {
+    const normalized = origin.replace(/\/$/, "");
+    return normalized === "https://getoneplot.com"
+      ? "https://www.getoneplot.com"
+      : normalized;
   }
 
   const hostUri =

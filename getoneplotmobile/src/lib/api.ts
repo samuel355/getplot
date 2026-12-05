@@ -6,11 +6,11 @@ import { Platform } from "react-native";
 function resolveBaseUrl() {
   // Explicit env var (preferred for mobile + production)
   const envUrl = process.env.EXPO_PUBLIC_API_URL;
-  if (envUrl) return envUrl.replace(/\/$/, "");
+  if (envUrl) return normalizeApiOrigin(envUrl);
 
   // Expo config extra
   const expoApi = Constants.expoConfig?.extra?.apiUrl || Constants.manifest?.extra?.apiUrl;
-  if (expoApi) return expoApi.replace(/\/$/, "");
+  if (expoApi) return normalizeApiOrigin(expoApi);
 
   // In Expo dev, derive LAN host and point to backend API (default Next.js port 3000)
   const hostUri = Constants.expoConfig?.hostUri || Constants.manifest2?.extra?.expoClient?.hostUri;
@@ -35,7 +35,7 @@ export function resolveMobileServerOrigin() {
   const configuredApi =
     process.env.EXPO_PUBLIC_API_URL || process.env.EXPO_PUBLIC_APP_URL;
   if (configuredApi && !configuredApi.includes("localhost")) {
-    return configuredApi.replace(/\/$/, "");
+    return normalizeApiOrigin(configuredApi);
   }
 
   const hostUri =
@@ -52,6 +52,13 @@ export function resolveMobileServerOrigin() {
   }
 
   return "http://localhost:8081";
+}
+
+function normalizeApiOrigin(origin: string) {
+  const normalized = origin.replace(/\/$/, "");
+  return normalized === "https://getoneplot.com"
+    ? "https://www.getoneplot.com"
+    : normalized;
 }
 
 export async function fetchMobileApi<T = unknown>(

@@ -98,8 +98,8 @@ export default function ExpressInterestScreen() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: form.email,
-          fullname: `${form.firstname} ${form.lastname}`,
+          name: `${form.firstname} ${form.lastname}`,
+          email: form.email,
           phone: form.phone,
           subject: `Plot Interest — Plot ${plot?.properties?.Plot_No ?? ""}`,
           message: [

@@ -423,13 +423,6 @@ export function PlotDetailSheet({
     Alert.alert("Saved", "Plot details updated successfully.");
   };
 
-  const initials = (development.title || "")
-    .split(" ")
-    .map((s) => s[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -469,11 +462,15 @@ export function PlotDetailSheet({
                 >
                   <View style={styles.header}>
                     <View style={[styles.thumb, { backgroundColor: colors.primaryAccent }]}>
-                      <Text style={styles.thumbText}>{initials}</Text>
+                      <Ionicons name="location" size={24} color={colors.white} />
                     </View>
 
                     <View style={styles.headerBody}>
-                      <Text style={styles.site}>{development.title}</Text>
+                      <View style={styles.verifiedLabel}>
+                        <Ionicons name="shield-checkmark" size={13} color={colors.success} />
+                        <Text style={styles.verifiedText}>Verified land site</Text>
+                      </View>
+                      <Text style={styles.site} numberOfLines={1}>{development.title}</Text>
                       <Text style={styles.plotNo}>Plot {plotNo}</Text>
                       {street ? (
                         <Text style={styles.street} numberOfLines={2}>
@@ -484,12 +481,14 @@ export function PlotDetailSheet({
 
                     <View style={styles.headerMeta}>
                       <Badge content={status} variant={statusBadgeVariant(status)} />
+                      <Text style={styles.priceLabel}>Total price</Text>
                       <Text style={styles.price}>{formatGhs(amount)}</Text>
                     </View>
                   </View>
 
                   {actions.showOnHoldMessage ? (
                     <View style={styles.statusBanner}>
+                      <Ionicons name="time-outline" size={18} color={colors.warning} />
                       <Text style={styles.statusBannerText}>
                         This plot is on hold for a client for 48 hours.
                         {isSysadmin ? " You can edit this plot and change the status below." : ""}
@@ -498,7 +497,9 @@ export function PlotDetailSheet({
                   ) : null}
 
                   {detailRows.length > 0 ? (
-                    <View style={styles.detailsSection}>
+                    <View style={styles.detailsBlock}>
+                      <Text style={styles.sectionTitle}>Plot overview</Text>
+                      <View style={styles.detailsSection}>
                       {detailRows.map((row, index) => {
                         const isDescription = row.label === "Description";
                         return (
@@ -528,6 +529,7 @@ export function PlotDetailSheet({
                           </View>
                         );
                       })}
+                      </View>
                     </View>
                   ) : null}
 
@@ -917,20 +919,35 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
+    paddingVertical: spacing.lg,
     gap: spacing.md,
+    marginHorizontal: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   thumb: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
   },
   thumbText: { color: colors.white, fontSize: fontSize.lg, fontWeight: "800" },
   headerBody: { flex: 1, minWidth: 0 },
   headerMeta: { alignItems: "flex-end", gap: spacing.sm },
+  verifiedLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginBottom: 2,
+  },
+  verifiedText: {
+    color: colors.success,
+    fontSize: fontSize.xs,
+    fontWeight: "700",
+  },
   site: { fontSize: fontSize.sm, color: colors.textMuted, fontWeight: "600" },
   plotNo: {
     fontSize: fontSize.xxl,
@@ -945,6 +962,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textTransform: "capitalize",
   },
+  priceLabel: {
+    color: colors.textMuted,
+    fontSize: fontSize.xs,
+    fontWeight: "600",
+    marginTop: spacing.xs,
+  },
   price: { fontSize: fontSize.lg, fontWeight: "800", color: colors.primary },
 
   statusBanner: {
@@ -955,13 +978,27 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderLeftWidth: 3,
     borderLeftColor: colors.warning,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
   },
   statusBannerText: {
+    flex: 1,
     fontSize: fontSize.sm,
     color: colors.textSecondary,
     lineHeight: 20,
   },
 
+  detailsBlock: {
+    marginTop: spacing.md,
+  },
+  sectionTitle: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    color: colors.text,
+    fontSize: fontSize.md,
+    fontWeight: "800",
+  },
   detailsSection: {
     marginHorizontal: spacing.lg,
     backgroundColor: colors.surface,

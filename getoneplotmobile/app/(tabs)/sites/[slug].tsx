@@ -66,11 +66,7 @@ export default function SiteMapScreen() {
       router.replace("/admin/plots");
       return;
     }
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.push("/admin/plots");
+    router.replace("/(tabs)/sites");
   }, [returnTo, router]);
 
   useLayoutEffect(() => {

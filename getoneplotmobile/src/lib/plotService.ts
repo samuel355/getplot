@@ -1,6 +1,7 @@
 import { supabase } from "./supabase";
 import type { BuyerInfo, PlotFeature } from "../types/plot";
 import { normalizePlot } from "./mapUtils";
+import { fetchMobileApi } from "./api";
 
 export type AdminPlotUpdate = {
   status: string;
@@ -24,20 +25,11 @@ export async function getPlotById(table: string, id: string): Promise<PlotFeatur
 }
 
 export async function updatePlotOnHold(table: string, plotId: string, buyer: BuyerInfo) {
-  const res = await supabase
-    .from(table)
-    .update({
-      status: "On Hold",
-      firstname: buyer.firstname,
-      lastname: buyer.lastname,
-      email: buyer.email,
-      phone: buyer.phone,
-      country: buyer.country,
-      residentialAddress: buyer.residentialAddress,
-    })
-    .eq("id", plotId);
-
-  if (res.error) throw res.error;
+  await fetchMobileApi("/api/plot/hold", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ table, plotId, buyer }),
+  });
 
   // Best-effort cache invalidation — fire-and-forget with a 4s cap so it never blocks the UI
   const apiURL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
@@ -55,8 +47,6 @@ export async function updatePlotOnHold(table: string, plotId: string, buyer: Buy
   };
   clearCache({ key: `property:detail:${plotId}`, usePattern: false });
   clearCache({ key: "properties:list:*", usePattern: true });
-
-  return res;
 }
 
 export function validateBuyerInfo(buyer: Pick<
@@ -88,26 +78,17 @@ export async function submitPlotInterest(
   },
   siteName: string,
 ) {
-  const { data: plotRows } = await supabase.from(plotTable).select("*").eq("id", plotId);
-  const plot = plotRows?.[0];
-  if (!plot) throw new Error("Plot not found");
-
-  const { error } = await supabase.from(interestTable).insert([
-    {
-      plotId: plotId, // Matching web app's 'plotId'
-      firstname: customer.firstname,
-      lastname: customer.lastname,
-      email: customer.email,
-      phone: customer.phone,
-      country: customer.country,
-      message: customer.message,
-      plot_number: plot.properties?.Plot_No,
-      plot_name: siteName,
-      plot_amount: plot.plotTotalAmount,
-      plot_details: plot, // Keeping full object for mobile app compatibility
-    },
-  ]);
-  if (error) throw error;
+  await fetchMobileApi("/api/plot/interest", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      interestTable,
+      plotTable,
+      plotId,
+      customer,
+      siteName,
+    }),
+  });
 }
 
 export async function updatePlotPrice(table: string, plotId: string, price: number) {

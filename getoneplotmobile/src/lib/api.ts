@@ -73,7 +73,7 @@ export async function fetchMobileApi<T = unknown>(
   if (!contentType.includes("application/json")) {
     const preview = (await res.text()).slice(0, 120);
     throw new Error(
-      `Mobile API returned HTML instead of JSON. Enable web.output=server in app.json and restart Expo. (${preview})`,
+      `Mobile API ${res.status} ${res.statusText} at ${url} returned ${contentType || "non-JSON"} instead of JSON. (${preview})`,
     );
   }
 

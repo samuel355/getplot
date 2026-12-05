@@ -687,11 +687,16 @@ export default function AdminUsersScreen() {
             behavior={Platform.OS === "ios" ? "padding" : undefined}
           >
             <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalTitle}>Edit user</Text>
-                <Text style={styles.modalSubtitle}>
-                  {selectedUser?.firstName} {selectedUser?.lastName}
-                </Text>
+              <View style={styles.modalHeaderIdentity}>
+                <View style={styles.modalHeaderIcon}>
+                  <Ionicons name="person-outline" size={20} color={colors.primary} />
+                </View>
+                <View>
+                  <Text style={styles.modalTitle}>Edit user</Text>
+                  <Text style={styles.modalSubtitle}>
+                    Update profile and access settings
+                  </Text>
+                </View>
               </View>
               <Pressable onPress={() => setModalOpen(false)} hitSlop={12}>
                 <Ionicons name="close" size={28} color={colors.text} />
@@ -703,7 +708,15 @@ export default function AdminUsersScreen() {
               contentContainerStyle={styles.modalScrollContent}
               keyboardShouldPersistTaps="handled"
             >
-              <Text style={styles.fieldLabel}>Personal details</Text>
+              <View style={styles.editIntro}>
+                <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+                <Text style={styles.editIntroText}>
+                  Changes apply immediately to this account. Leave the password blank to keep it unchanged.
+                </Text>
+              </View>
+
+              <Text style={styles.sectionLabel}>Personal details</Text>
+              <Text style={styles.inputLabel}>First name</Text>
               <TextInput
                 value={editFirstName}
                 onChangeText={setEditFirstName}
@@ -712,6 +725,7 @@ export default function AdminUsersScreen() {
                 style={styles.areaInput}
                 autoCapitalize="words"
               />
+              <Text style={styles.inputLabel}>Last name</Text>
               <TextInput
                 value={editLastName}
                 onChangeText={setEditLastName}
@@ -720,6 +734,7 @@ export default function AdminUsersScreen() {
                 style={styles.areaInput}
                 autoCapitalize="words"
               />
+              <Text style={styles.inputLabel}>Username</Text>
               <TextInput
                 value={editUsername}
                 onChangeText={setEditUsername}
@@ -731,7 +746,8 @@ export default function AdminUsersScreen() {
                 textContentType="username"
               />
 
-              <Text style={styles.fieldLabel}>Role</Text>
+              <Text style={styles.sectionLabel}>Access</Text>
+              <Text style={styles.inputLabel}>Role</Text>
               <View style={styles.roleGrid}>
                 {ROLES.map((r) => {
                   const selected = newRole === r;
@@ -751,7 +767,7 @@ export default function AdminUsersScreen() {
 
               {(newRole === "chief" || newRole === "chief_asst") && (
                 <>
-                  <Text style={styles.fieldLabel}>Area</Text>
+                  <Text style={styles.inputLabel}>Assigned area</Text>
                   <TextInput
                     value={area}
                     onChangeText={setArea}
@@ -764,7 +780,8 @@ export default function AdminUsersScreen() {
                 </>
               )}
 
-              <Text style={styles.fieldLabel}>Password</Text>
+              <Text style={styles.sectionLabel}>Security</Text>
+              <Text style={styles.inputLabel}>New password</Text>
               <TextInput
                 value={editPassword}
                 onChangeText={setEditPassword}
@@ -1321,8 +1338,22 @@ function createStyles(
       justifyContent: "space-between",
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.lg,
+      backgroundColor: colors.surface,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
+    },
+    modalHeaderIdentity: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+    },
+    modalHeaderIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: borderRadius.md,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primary + "12",
     },
     modalTitle: {
       fontSize: fontSize.xl,
@@ -1340,13 +1371,40 @@ function createStyles(
     modalScrollContent: {
       padding: spacing.lg,
       paddingBottom: spacing.xxl,
+      backgroundColor: colors.surfaceAlt,
     },
-    fieldLabel: {
+    editIntro: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: borderRadius.lg,
+      backgroundColor: colors.primary + "0D",
+      borderWidth: 1,
+      borderColor: colors.primary + "25",
+      marginBottom: spacing.md,
+    },
+    editIntroText: {
+      flex: 1,
+      color: colors.textSecondary,
+      fontSize: fontSize.xs,
+      lineHeight: 18,
+    },
+    sectionLabel: {
+      fontSize: fontSize.sm,
+      fontWeight: weights.bold,
+      color: colors.text,
+      marginTop: spacing.lg,
+      marginBottom: spacing.md,
+      textTransform: "uppercase",
+      letterSpacing: 0.7,
+    },
+    inputLabel: {
       fontSize: fontSize.sm,
       fontWeight: weights.semibold,
       color: colors.textSecondary,
       marginBottom: spacing.sm,
-      marginTop: spacing.md,
+      marginTop: spacing.sm,
     },
     roleGrid: {
       flexDirection: "row",
@@ -1382,6 +1440,7 @@ function createStyles(
       fontSize: fontSize.base,
       color: colors.text,
       backgroundColor: colors.surface,
+      minHeight: 50,
     },
     modalFooter: {
       flexDirection: "row",
@@ -1389,6 +1448,7 @@ function createStyles(
       padding: spacing.lg,
       borderTopWidth: 1,
       borderTopColor: colors.border,
+      backgroundColor: colors.surface,
     },
     modalBtn: {
       flex: 1,

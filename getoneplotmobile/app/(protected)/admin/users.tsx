@@ -359,23 +359,6 @@ export default function AdminUsersScreen() {
               </View>
 
               <Pressable
-                style={styles.menuItem}
-                onPress={() => {
-                  setViewUser(actionMenuUser);
-                  setActionMenuUser(null);
-                }}
-              >
-                <View style={[styles.menuIcon, styles.menuIconView]}>
-                  <Ionicons name="eye-outline" size={19} color={colors.accentBlue} />
-                </View>
-                <View style={styles.menuItemCopy}>
-                  <Text style={styles.menuItemTitle}>View user</Text>
-                  <Text style={styles.menuItemSubtitle}>See account details</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-              </Pressable>
-
-              <Pressable
                 style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
                 onPress={() => setActionMenuUser(item)}
                 hitSlop={8}
@@ -551,6 +534,23 @@ export default function AdminUsersScreen() {
                 <Ionicons name="close" size={22} color={colors.textMuted} />
               </Pressable>
             </View>
+
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => {
+                setViewUser(actionMenuUser);
+                setActionMenuUser(null);
+              }}
+            >
+              <View style={[styles.menuIcon, styles.menuIconView]}>
+                <Ionicons name="eye-outline" size={19} color={colors.accentBlue} />
+              </View>
+              <View style={styles.menuItemCopy}>
+                <Text style={styles.menuItemTitle}>View user</Text>
+                <Text style={styles.menuItemSubtitle}>See account details</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
 
             <Pressable
               style={styles.menuItem}

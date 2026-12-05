@@ -67,7 +67,10 @@ export async function POST(request: Request) {
     if (firstName !== undefined) updates.firstName = firstName.trim();
     if (lastName !== undefined) updates.lastName = lastName.trim();
     if (username !== undefined) updates.username = username.trim().toLowerCase();
-    if (password !== undefined) updates.password = password;
+    if (password !== undefined) {
+      updates.password = password;
+      updates.signOutOfOtherSessions = true;
+    }
 
     const user = await clerkClient.users.updateUser(userId, updates);
 

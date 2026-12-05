@@ -129,7 +129,10 @@ export async function handleUpdateUser(request) {
   if (firstName !== undefined) updates.firstName = firstName.trim();
   if (lastName !== undefined) updates.lastName = lastName.trim();
   if (username !== undefined) updates.username = username.trim().toLowerCase();
-  if (password !== undefined) updates.password = password;
+  if (password !== undefined) {
+    updates.password = password;
+    updates.signOutOfOtherSessions = true;
+  }
 
   const updated = await getClerkClient().users.updateUser(userId, updates);
   return json(updated, 200);

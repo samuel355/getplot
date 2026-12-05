@@ -545,10 +545,29 @@ export default function ProfileScreen() {
             detail="Our agreement with you"
             onPress={() => handleOpenLink(TERMS_URL)}
           />
+        </View>
+
+        <Text style={[styles.sectionTitle, styles.dangerSectionTitle, { color: colors.error }]}>
+          Danger Zone
+        </Text>
+        <View
+          style={[
+            styles.dangerCard,
+            {
+              backgroundColor: `${colors.error}08`,
+              borderColor: `${colors.error}35`,
+              borderRadius: borderRadius.xl,
+            },
+          ]}
+        >
+          <Text style={[styles.dangerDescription, { color: colors.textSecondary }]}>
+            Account deletion is permanent and separate from signing out. Your account and
+            personal data cannot be recovered after confirmation.
+          </Text>
           <ActionRow
             icon="trash-outline"
             label="Delete Account"
-            detail="Permanently remove your data"
+            detail="Open permanent deletion options"
             tone="danger"
             onPress={() => router.push("/account/delete")}
             isLast
@@ -663,9 +682,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
   },
+  dangerSectionTitle: {
+    marginTop: 24,
+    marginBottom: 12,
+  },
   groupedCard: {
     borderWidth: 1,
     overflow: "hidden",
+  },
+  dangerCard: {
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  dangerDescription: {
+    fontSize: 13,
+    lineHeight: 19,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 4,
   },
   emptyState: {
     padding: 32,

@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fetchAdminUsers, updateAdminUser } from "../../../src/lib/adminUsers";
+import { deleteAdminUser, fetchAdminUsers, updateAdminUser } from "../../../src/lib/adminUsers";
 import { Badge } from "../../../src/components/ui/Badge";
 import { fontSize, fontWeight, useTheme } from "../../../src/constants/theme";
 import { Loading } from "../../../src/components/ui/Loading";
@@ -97,6 +97,7 @@ export default function AdminUsersScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -265,6 +266,37 @@ export default function AdminUsersScreen() {
     }
   };
 
+  const confirmDelete = (u: ClerkUser) => {
+    Alert.alert(
+      "Delete user permanently?",
+      `This will permanently delete ${u.firstName || u.username || "this user"} and cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            setDeletingUserId(u.id);
+            try {
+              const token = await getTokenRef.current();
+              await deleteAdminUser(token, u.id);
+              setUsers((current) => {
+                const next = current.filter((item) => item.id !== u.id);
+                void AsyncStorage.setItem("admin_users_cache", JSON.stringify(next));
+                return next;
+              });
+              Alert.alert("Deleted", "The user account was deleted.");
+            } catch (err: unknown) {
+              Alert.alert("Delete failed", err instanceof Error ? err.message : "Could not delete user.");
+            } finally {
+              setDeletingUserId(null);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   const renderUserCard = ({ item }: { item: ClerkUser }) => {
     const role = item.publicMetadata?.role || "member";
     const banned = !!item.publicMetadata?.banned;
@@ -326,6 +358,23 @@ export default function AdminUsersScreen() {
               color={colors.white}
             />
             <Text style={styles.actionLabel}>{banned ? "Unban" : "Ban"}</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [
+              styles.actionBtn,
+              styles.actionDelete,
+              pressed && styles.pressed,
+              deletingUserId === item.id && styles.disabledAction,
+            ]}
+            onPress={() => confirmDelete(item)}
+            disabled={deletingUserId !== null}
+          >
+            {deletingUserId === item.id ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <Ionicons name="trash-outline" size={18} color={colors.white} />
+            )}
+            <Text style={styles.actionLabel}>Delete</Text>
           </Pressable>
         </View>
       </View>
@@ -803,6 +852,12 @@ function createStyles(
     },
     actionUnban: {
       backgroundColor: colors.success,
+    },
+    actionDelete: {
+      backgroundColor: "#991B1B",
+    },
+    disabledAction: {
+      opacity: 0.55,
     },
     actionLabel: {
       color: colors.white,

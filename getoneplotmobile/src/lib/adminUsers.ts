@@ -113,3 +113,14 @@ export async function updateAdminUser(
     body: JSON.stringify(body),
   });
 }
+
+export async function deleteAdminUser(token: string | null, userId: string) {
+  return adminFetch<{ success: boolean }>("/api/admin/delete-user", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ userId }),
+  });
+}

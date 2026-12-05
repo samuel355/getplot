@@ -123,6 +123,22 @@ export async function handleUpdateUser(request) {
   return json(updated, 200);
 }
 
+export async function handleDeleteUser(request) {
+  const auth = await requireAdmin(request);
+  if (auth.error) {
+    return json({ error: auth.error }, auth.status);
+  }
+
+  const { userId } = await request.json();
+  if (!userId) return json({ error: "User ID is required" }, 400);
+  if (userId === auth.userId) {
+    return json({ error: "You cannot delete your own admin account here" }, 400);
+  }
+
+  await getClerkClient().users.deleteUser(userId);
+  return json({ success: true }, 200);
+}
+
 export async function handleDeleteAccount(request) {
   const authHeader = request.headers.get("authorization") || request.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {

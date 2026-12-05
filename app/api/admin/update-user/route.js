@@ -28,12 +28,17 @@ export async function POST(request) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { userId, newRole, area, banned } = await request.json();
+    const { userId, firstName, lastName, username, password, newRole, area, banned } =
+      await request.json();
 
-    // Validate required fields
-    if (!userId || (newRole === undefined && banned === undefined)) {
+    if (
+      !userId ||
+      [firstName, lastName, username, password, newRole, banned].every(
+        (value) => value === undefined,
+      )
+    ) {
       return NextResponse.json(
-        { error: "User ID and either role or banned flag are required" },
+        { error: "User ID and at least one field are required" },
         { status: 400 },
       );
     }
@@ -42,19 +47,29 @@ export async function POST(request) {
     if (LAND_MANAGEMENT_ROLES.includes(newRole) && !area) {
       return NextResponse.json({ error: "Area is required for land management roles" }, { status: 400 });
     }
+    if (password !== undefined && password.length < 8) {
+      return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
+    }
 
     // Determine area based on role - CLEAR area for non-land-management roles
     const finalArea = LAND_MANAGEMENT_ROLES.includes(newRole) ? area : "";
 
-    // Build publicMetadata update object dynamically
-    const publicMetadata = { ...(await client.users.getUser(userId)).publicMetadata };
+    const targetUser = await client.users.getUser(userId);
+    const publicMetadata = { ...targetUser.publicMetadata };
     if (newRole !== undefined) publicMetadata.role = newRole;
     if (newRole !== undefined) publicMetadata.area = finalArea;
     if (banned !== undefined) publicMetadata.banned = banned;
 
-    const user = await client.users.updateUser(userId, {
-      publicMetadata,
-    });
+    const updates = { publicMetadata };
+    if (firstName !== undefined) updates.firstName = firstName.trim();
+    if (lastName !== undefined) updates.lastName = lastName.trim();
+    if (username !== undefined) updates.username = username.trim().toLowerCase();
+    if (password !== undefined) {
+      updates.password = password;
+      updates.signOutOfOtherSessions = true;
+    }
+
+    const user = await client.users.updateUser(userId, updates);
 
     return NextResponse.json(user, { status: 200 });
   } catch (error) {

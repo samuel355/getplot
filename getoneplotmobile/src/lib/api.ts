@@ -32,6 +32,12 @@ const baseURL = resolveBaseUrl();
 
 /** Expo Router API routes (+api.ts) — independent of the Next.js web app */
 export function resolveMobileServerOrigin() {
+  const configuredApi =
+    process.env.EXPO_PUBLIC_API_URL || process.env.EXPO_PUBLIC_APP_URL;
+  if (configuredApi && !configuredApi.includes("localhost")) {
+    return configuredApi.replace(/\/$/, "");
+  }
+
   const hostUri =
     Constants.expoConfig?.hostUri || Constants.manifest2?.extra?.expoClient?.hostUri;
   if (hostUri) {

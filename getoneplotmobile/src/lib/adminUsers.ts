@@ -8,25 +8,11 @@ export function getMobileAdminApiOrigin(): string {
   const configured = process.env.EXPO_PUBLIC_MOBILE_API_URL;
   if (configured) return configured.replace(/\/$/, "");
 
-  // Released builds use the deployed Expo API routes directly.
-  if (!__DEV__) {
-    const productionApi =
-      process.env.EXPO_PUBLIC_API_URL || process.env.EXPO_PUBLIC_APP_URL;
-    if (productionApi) return productionApi.replace(/\/$/, "");
-  }
+  // Use the same configured API origin in local development and released builds.
+  const apiOrigin = process.env.EXPO_PUBLIC_API_URL || process.env.EXPO_PUBLIC_APP_URL;
+  if (apiOrigin) return apiOrigin.replace(/\/$/, "");
 
-  // Local development uses the standalone admin server on port 8787.
-  const metroApi = process.env.EXPO_PUBLIC_API_URL;
-  if (metroApi) {
-    try {
-      const { protocol, hostname } = new URL(metroApi);
-      return `${protocol}//${hostname}:${ADMIN_API_PORT}`;
-    } catch {
-      /* fall through */
-    }
-  }
-
-  // Simulator / emulator → host machine (not the phone itself)
+  // Fallback for environments without an explicit API origin.
   if (!Constants.isDevice) {
     if (Platform.OS === "android") {
       return `http://10.0.2.2:${ADMIN_API_PORT}`;

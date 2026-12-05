@@ -18,7 +18,6 @@ type DashboardCardProps = {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   description: string;
-  meta: string;
   onPress: () => void;
 };
 
@@ -53,12 +52,23 @@ export default function AdminScreen() {
         <View style={styles.heroIcon}>
           <Ionicons name="speedometer-outline" size={26} color={colors.white} />
         </View>
-        <Text style={text.kicker}>Admin console</Text>
-        <Text style={text.title}>Dashboards</Text>
+        <Text style={text.kicker}>Operations console</Text>
+        <Text style={text.title}>Admin workspace</Text>
         <Text style={text.subtitle}>
           {role.replace(/_/g, " ")}
           {area ? ` - ${area}` : ""}
         </Text>
+      </View>
+
+      <View style={styles.sectionIntro}>
+        <View>
+          <Text style={text.sectionTitle}>Workspace</Text>
+          <Text style={text.sectionSubtitle}>Choose a tool to manage GetOnePlot.</Text>
+        </View>
+        <View style={styles.workspaceBadge}>
+          <Ionicons name="shield-checkmark-outline" size={15} color={colors.primary} />
+          <Text style={text.workspaceBadge}>Authorized</Text>
+        </View>
       </View>
 
       <View style={styles.grid}>
@@ -67,7 +77,6 @@ export default function AdminScreen() {
             icon="business-outline"
             title="Properties Dashboard"
             description="Review marketplace listings, filter by approval status, and approve or reject submissions."
-            meta="Matches web /properties/all-properties"
             onPress={() => router.push("/admin/properties")}
           />
         ) : null}
@@ -75,7 +84,6 @@ export default function AdminScreen() {
           icon="map-outline"
           title="Land Sites Dashboard"
           description="Review development sites, plot counts, status totals, and open each site map."
-          meta="Matches web /dashboard"
           onPress={() => router.push("/admin/plots")}
         />
         {canManageProperties ? (
@@ -83,7 +91,6 @@ export default function AdminScreen() {
             icon="people-outline"
             title="User Management"
             description="View and manage user roles, permissions, and account status."
-            meta="Matches web /properties/users"
             onPress={() => router.push("/admin/users")}
           />
         ) : null}
@@ -97,7 +104,7 @@ export default function AdminScreen() {
   );
 }
 
-function DashboardCard({ icon, title, description, meta, onPress }: DashboardCardProps) {
+function DashboardCard({ icon, title, description, onPress }: DashboardCardProps) {
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -112,7 +119,10 @@ function DashboardCard({ icon, title, description, meta, onPress }: DashboardCar
       </View>
       <Text style={text.cardTitle}>{title}</Text>
       <Text style={text.cardDescription}>{description}</Text>
-      <Text style={text.cardMeta}>{meta}</Text>
+      <View style={styles.cardAction}>
+        <Text style={text.cardAction}>Open workspace</Text>
+        <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+      </View>
     </Pressable>
   );
 }
@@ -139,6 +149,21 @@ const styles = StyleSheet.create<Record<string, ViewStyle>>({
     backgroundColor: "rgba(255,255,255,0.15)",
     marginBottom: spacing.lg,
   },
+  sectionIntro: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: spacing.sm,
+  },
+  workspaceBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary + "10",
+  },
   grid: { gap: spacing.md },
   card: {
     backgroundColor: colors.white,
@@ -160,6 +185,12 @@ const styles = StyleSheet.create<Record<string, ViewStyle>>({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.surfaceAlt,
+  },
+  cardAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    marginTop: spacing.lg,
   },
   primaryButton: {
     backgroundColor: colors.primary,
@@ -219,11 +250,25 @@ const text = StyleSheet.create<Record<string, TextStyle>>({
     lineHeight: 20,
     marginTop: spacing.sm,
   },
-  cardMeta: {
-    color: colors.primaryAccent,
+  sectionTitle: {
+    color: colors.text,
+    fontSize: fontSize.lg,
+    fontWeight: weights.bold,
+  },
+  sectionSubtitle: {
+    color: colors.textMuted,
+    fontSize: fontSize.sm,
+    marginTop: 3,
+  },
+  workspaceBadge: {
+    color: colors.primary,
     fontSize: fontSize.xs,
-    fontWeight: weights.semibold,
-    marginTop: spacing.lg,
+    fontWeight: weights.bold,
+  },
+  cardAction: {
+    color: colors.primary,
+    fontSize: fontSize.sm,
+    fontWeight: weights.bold,
   },
   primaryButton: {
     color: colors.white,

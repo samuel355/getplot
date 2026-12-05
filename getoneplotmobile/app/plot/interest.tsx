@@ -94,7 +94,7 @@ export default function ExpressInterestScreen() {
         message: form.message.trim() || "No message provided",
       }, siteName);
 
-      await fetchMobileApi("/api/receive-email", {
+      const emailRequest = fetchMobileApi("/api/receive-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -113,28 +113,40 @@ export default function ExpressInterestScreen() {
         }),
       });
 
-      await sendInterestConfirmation({
-        phone: form.phone,
-        firstname: form.firstname,
-        plotNo: String(plot?.properties?.Plot_No ?? id),
-        siteName,
-      });
+      const smsRequest = sendInterestConfirmation({
+          phone: form.phone,
+          firstname: form.firstname,
+          plotNo: String(plot?.properties?.Plot_No ?? id),
+          siteName,
+        });
 
-      await sendCompanyAlert({
-        subject: `New plot interest — Plot ${plot?.properties?.Plot_No ?? id}`,
-        message: [
-          "New plot interest",
-          `Client: ${form.firstname} ${form.lastname}`,
-          `Phone: ${form.phone}`,
-          `Email: ${form.email}`,
-          `Country: ${form.country || "N/A"}`,
-          `Site: ${siteName}`,
-          `Plot: ${plot?.properties?.Plot_No ?? id}`,
-          `Street: ${formatStreet(plot?.properties?.Street_Nam) || "N/A"}`,
-          `Amount: ${formatGhs(plot?.plotTotalAmount || 0)}`,
-          `Size: ${formatCoordinatePlotSize(plot)}`,
-          `Message: ${form.message.trim() || "No message provided"}`,
-        ].join("\n"),
+      const companyAlertRequest = sendCompanyAlert({
+          subject: `New plot interest — Plot ${plot?.properties?.Plot_No ?? id}`,
+          message: [
+            "New plot interest",
+            `Client: ${form.firstname} ${form.lastname}`,
+            `Phone: ${form.phone}`,
+            `Email: ${form.email}`,
+            `Country: ${form.country || "N/A"}`,
+            `Site: ${siteName}`,
+            `Plot: ${plot?.properties?.Plot_No ?? id}`,
+            `Street: ${formatStreet(plot?.properties?.Street_Nam) || "N/A"}`,
+            `Amount: ${formatGhs(plot?.plotTotalAmount || 0)}`,
+            `Size: ${formatCoordinatePlotSize(plot)}`,
+            `Message: ${form.message.trim() || "No message provided"}`,
+          ].join("\n"),
+        });
+
+      const notificationResults = await Promise.allSettled([
+        emailRequest,
+        smsRequest,
+        companyAlertRequest,
+      ]);
+      notificationResults.forEach((result, index) => {
+        if (result.status === "rejected") {
+          const channel = ["email", "SMS", "company alert"][index];
+          console.error(`[PlotInterest] ${channel} notification failed:`, result.reason);
+        }
       });
 
       Alert.alert(

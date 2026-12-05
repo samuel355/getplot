@@ -12,6 +12,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { Button } from "../../../src/components/ui/Button";
+import { ConfirmRequestModal } from "../../../src/components/ConfirmRequestModal";
 import { Input } from "../../../src/components/ui/Input";
 import { Loading } from "../../../src/components/ui/Loading";
 import { useTheme } from "../../../src/constants/theme";
@@ -43,6 +44,7 @@ export default function BuyPlotScreen() {
   const [plot, setPlot] = useState<PlotFeature | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [buyer, setBuyer] = useState<BuyerInfo>({
     firstname: user?.firstName || "",
     lastname: user?.lastName || "",
@@ -73,23 +75,7 @@ export default function BuyPlotScreen() {
     }
     if (!plot || !table || !id) return;
 
-    Alert.alert(
-      "Confirm purchase request",
-      [
-        `Plot ${plot.properties?.Plot_No ?? "N/A"}${formatStreet(plot.properties?.Street_Nam) ? ` · ${formatStreet(plot.properties?.Street_Nam)}` : ""}`,
-        siteName,
-        `Amount due: ${formatGhs(buyer.plotTotalAmount)}`,
-        `Client: ${buyer.firstname} ${buyer.lastname}`,
-        `Email: ${buyer.email}`,
-        `Phone: ${buyer.phone}`,
-        `Country: ${buyer.country}`,
-        `Address: ${buyer.residentialAddress}`,
-      ].join("\n"),
-      [
-        { text: "Review details", style: "cancel" },
-        { text: "Confirm and send", onPress: () => void submitConfirmedRequest() },
-      ],
-    );
+    setConfirmVisible(true);
   };
 
   const submitConfirmedRequest = async () => {
@@ -366,6 +352,30 @@ export default function BuyPlotScreen() {
           fullWidth
         />
       </View>
+      <ConfirmRequestModal
+        visible={confirmVisible}
+        title="Confirm purchase request"
+        subtitle="Review your details before sending the request."
+        details={[
+          {
+            label: "Selected plot",
+            value: `Plot ${plot.properties?.Plot_No ?? "N/A"}${formatStreet(plot.properties?.Street_Nam) ? ` · ${formatStreet(plot.properties?.Street_Nam)}` : ""}`,
+          },
+          { label: "Site", value: siteName },
+          { label: "Amount due", value: formatGhs(buyer.plotTotalAmount) },
+          { label: "Client", value: `${buyer.firstname} ${buyer.lastname}` },
+          { label: "Email", value: buyer.email },
+          { label: "Phone", value: buyer.phone },
+          { label: "Country", value: buyer.country },
+          { label: "Address", value: buyer.residentialAddress },
+        ]}
+        confirmLabel="Confirm and send"
+        onCancel={() => setConfirmVisible(false)}
+        onConfirm={() => {
+          setConfirmVisible(false);
+          void submitConfirmedRequest();
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }

@@ -12,6 +12,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { Button } from "../../src/components/ui/Button";
+import { ConfirmRequestModal } from "../../src/components/ConfirmRequestModal";
 import { Input } from "../../src/components/ui/Input";
 import { useTheme } from "../../src/constants/theme";
 import {
@@ -35,6 +36,7 @@ export default function CheckoutScreen() {
   const router = useRouter();
 
   const [processing, setProcessing] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [buyer, setBuyer] = useState({
     firstname: user?.firstName || "",
     lastname: user?.lastName || "",
@@ -87,22 +89,7 @@ export default function CheckoutScreen() {
       return;
     }
 
-    Alert.alert(
-      "Confirm purchase request",
-      [
-        `${plots.length} plot(s): ${plots.map((plot) => `Plot ${plot.properties?.Plot_No ?? "N/A"} at ${plot.siteName || "site"}`).join("; ")}`,
-        `Total amount due: ${formatGhs(total)}`,
-        `Client: ${buyer.firstname} ${buyer.lastname}`,
-        `Email: ${buyer.email}`,
-        `Phone: ${buyer.phone}`,
-        `Country: ${buyer.country}`,
-        `Address: ${buyer.residentialAddress}`,
-      ].join("\n"),
-      [
-        { text: "Review details", style: "cancel" },
-        { text: "Confirm and send", onPress: () => void submitConfirmedRequest() },
-      ],
-    );
+    setConfirmVisible(true);
   };
 
   const submitConfirmedRequest = async () => {
@@ -369,6 +356,34 @@ export default function CheckoutScreen() {
           disabled={processing}
         />
       </View>
+      <ConfirmRequestModal
+        visible={confirmVisible}
+        title="Confirm purchase request"
+        subtitle="Review your cart and contact details before sending."
+        details={[
+          {
+            label: `${plots.length} selected ${plots.length === 1 ? "plot" : "plots"}`,
+            value: plots
+              .map(
+                (plot) =>
+                  `Plot ${plot.properties?.Plot_No ?? "N/A"} at ${plot.siteName || "site"}`,
+              )
+              .join("\n"),
+          },
+          { label: "Total amount due", value: formatGhs(total) },
+          { label: "Client", value: `${buyer.firstname} ${buyer.lastname}` },
+          { label: "Email", value: buyer.email },
+          { label: "Phone", value: buyer.phone },
+          { label: "Country", value: buyer.country },
+          { label: "Address", value: buyer.residentialAddress },
+        ]}
+        confirmLabel="Confirm and send"
+        onCancel={() => setConfirmVisible(false)}
+        onConfirm={() => {
+          setConfirmVisible(false);
+          void submitConfirmedRequest();
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }

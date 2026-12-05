@@ -12,6 +12,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { Button } from "../../../src/components/ui/Button";
+import { ConfirmRequestModal } from "../../../src/components/ConfirmRequestModal";
 import { Input } from "../../../src/components/ui/Input";
 import { Loading } from "../../../src/components/ui/Loading";
 import { useTheme, spacing } from "../../../src/constants/theme";
@@ -45,6 +46,7 @@ export default function ReservePlotScreen() {
   const [plot, setPlot] = useState<PlotFeature | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
   const [buyer, setBuyer] = useState<BuyerInfo>({
     firstname: user?.firstName || "",
     lastname: user?.lastName || "",
@@ -91,24 +93,7 @@ export default function ReservePlotScreen() {
     }
     if (!plot || !table || !id) return;
 
-    Alert.alert(
-      "Confirm reservation request",
-      [
-        `Plot ${plot.properties?.Plot_No ?? "N/A"}${formatStreet(plot.properties?.Street_Nam) ? ` · ${formatStreet(plot.properties?.Street_Nam)}` : ""}`,
-        siteName,
-        `Full price: ${formatGhs(buyer.plotTotalAmount)}`,
-        `Deposit required: ${formatGhs(buyer.paidAmount || 0)}`,
-        `Client: ${buyer.firstname} ${buyer.lastname}`,
-        `Email: ${buyer.email}`,
-        `Phone: ${buyer.phone}`,
-        `Country: ${buyer.country}`,
-        `Address: ${buyer.residentialAddress}`,
-      ].join("\n"),
-      [
-        { text: "Review details", style: "cancel" },
-        { text: "Confirm and send", onPress: () => void submitConfirmedRequest() },
-      ],
-    );
+    setConfirmVisible(true);
   };
 
   const submitConfirmedRequest = async () => {
@@ -125,6 +110,8 @@ export default function ReservePlotScreen() {
         streetName: formatStreet(plot.properties?.Street_Nam),
         siteName: siteName,
         amount: buyer.paidAmount || 0,
+        plotAmount: buyer.plotTotalAmount,
+        initialDeposit: buyer.paidAmount || 0,
         isFullPayment: false,
         areaAcres: formatCoordinatePlotSize(plot),
       };
@@ -425,6 +412,31 @@ export default function ReservePlotScreen() {
       >
         <Button title={`Reserve Plot • ${formatGhs(deposit)}`} onPress={submitReservationRequest} size="lg" fullWidth />
       </View>
+      <ConfirmRequestModal
+        visible={confirmVisible}
+        title="Confirm reservation request"
+        subtitle="Review your details before sending the request."
+        details={[
+          {
+            label: "Selected plot",
+            value: `Plot ${plot.properties?.Plot_No ?? "N/A"}${formatStreet(plot.properties?.Street_Nam) ? ` · ${formatStreet(plot.properties?.Street_Nam)}` : ""}`,
+          },
+          { label: "Site", value: siteName },
+          { label: "Full price", value: formatGhs(buyer.plotTotalAmount) },
+          { label: "Deposit required", value: formatGhs(buyer.paidAmount || 0) },
+          { label: "Client", value: `${buyer.firstname} ${buyer.lastname}` },
+          { label: "Email", value: buyer.email },
+          { label: "Phone", value: buyer.phone },
+          { label: "Country", value: buyer.country },
+          { label: "Address", value: buyer.residentialAddress },
+        ]}
+        confirmLabel="Confirm and send"
+        onCancel={() => setConfirmVisible(false)}
+        onConfirm={() => {
+          setConfirmVisible(false);
+          void submitConfirmedRequest();
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }

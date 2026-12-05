@@ -11,6 +11,7 @@ export async function POST(request) {
       lastname,
       plotArea,
       amount,
+      initialDeposit,
       plotDetails,
       plotSize,
       type = "buy",
@@ -29,6 +30,7 @@ export async function POST(request) {
       lastname,
       plotArea,
       amount,
+      initialDeposit: initialDeposit || amount,
       plotDetails,
       plotSize: plotSize || "N/A",
     });

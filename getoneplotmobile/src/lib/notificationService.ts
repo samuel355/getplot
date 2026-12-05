@@ -22,6 +22,7 @@ export async function sendEmailNotification(payload: {
   lastname: string;
   plotArea: string;
   amount: string;
+  initialDeposit?: string;
   plotDetails: string;
   plotSize: string;
   type: "buy" | "reserve";
@@ -57,16 +58,18 @@ export type PlotRequestNotification = {
   amount: number;
   isFullPayment: boolean;
   areaAcres?: string | number;
+  plotAmount?: number;
+  initialDeposit?: number;
 };
 
 export async function sendPlotRequestEmail(params: PlotRequestNotification) {
-  const amountStr = formatGhs(params.amount);
   await sendEmailNotification({
     to: params.email,
     firstname: params.firstname,
     lastname: params.lastname,
     plotArea: params.siteName,
-    amount: amountStr,
+    amount: formatGhs(params.plotAmount ?? params.amount),
+    initialDeposit: formatGhs(params.initialDeposit ?? params.amount),
     plotDetails: `Plot Number ${params.plotNo}${params.streetName ? ` ${params.streetName}` : ""}`,
     plotSize: params.areaAcres ? `${params.areaAcres}` : "N/A",
     type: params.isFullPayment ? "buy" : "reserve",

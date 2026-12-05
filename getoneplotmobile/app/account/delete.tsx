@@ -175,7 +175,29 @@ export default function DeleteAccountScreen() {
         </View>
       </View>
 
-      <Button title="Keep My Account" variant="outline" fullWidth onPress={() => router.back()} />
+      <Pressable
+        style={({ pressed }) => [
+          styles.keepAccountButton,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            borderRadius: borderRadius.lg,
+          },
+          pressed && styles.pressed,
+        ]}
+        onPress={() => router.back()}
+      >
+        <View style={[styles.keepAccountIcon, { backgroundColor: `${colors.success}16` }]}>
+          <Ionicons name="checkmark-circle-outline" size={21} color={colors.success} />
+        </View>
+        <View style={styles.keepAccountCopy}>
+          <Text style={[styles.keepAccountTitle, { color: colors.text }]}>Keep my account</Text>
+          <Text style={[styles.keepAccountText, { color: colors.textSecondary }]}>
+            Return to your profile safely
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      </Pressable>
       <Button
         title="Delete Account Permanently"
         variant="danger"
@@ -215,6 +237,24 @@ const styles = StyleSheet.create({
   dangerHeader: { flexDirection: "row", alignItems: "flex-start" },
   dangerIcon: { width: 42, height: 42, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   dangerCopy: { flex: 1, marginLeft: 12 },
+  keepAccountButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    padding: 14,
+    marginTop: 24,
+  },
+  keepAccountIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  keepAccountCopy: { flex: 1, marginLeft: 12, marginRight: 10 },
+  keepAccountTitle: { fontSize: 14, fontWeight: "700" },
+  keepAccountText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.99 }] },
   noticeTitle: { fontWeight: "700", marginBottom: 6 },
   noticeText: { lineHeight: 21 },
 });

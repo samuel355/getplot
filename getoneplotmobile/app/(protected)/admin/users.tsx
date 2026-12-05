@@ -111,6 +111,7 @@ export default function AdminUsersScreen() {
   const [editLastName, setEditLastName] = useState("");
   const [editUsername, setEditUsername] = useState("");
   const [editPassword, setEditPassword] = useState("");
+  const [showEditPassword, setShowEditPassword] = useState(false);
 
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const listRef = useRef<FlatList<ClerkUser>>(null);
@@ -221,6 +222,7 @@ export default function AdminUsersScreen() {
     setEditLastName(user.lastName || "");
     setEditUsername(user.username || "");
     setEditPassword("");
+    setShowEditPassword(false);
     setNewRole(user.publicMetadata?.role || "member");
     setArea((user.publicMetadata?.area as string) || "");
     setModalOpen(true);
@@ -782,16 +784,31 @@ export default function AdminUsersScreen() {
 
               <Text style={styles.sectionLabel}>Security</Text>
               <Text style={styles.inputLabel}>New password</Text>
-              <TextInput
-                value={editPassword}
-                onChangeText={setEditPassword}
-                placeholder="Leave blank to keep current password"
-                placeholderTextColor={colors.textMuted}
-                style={styles.areaInput}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
+              <View style={styles.passwordInputWrap}>
+                <TextInput
+                  value={editPassword}
+                  onChangeText={setEditPassword}
+                  placeholder="Leave blank to keep current password"
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.areaInput, styles.passwordInput]}
+                  secureTextEntry={!showEditPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <Pressable
+                  style={styles.passwordToggle}
+                  onPress={() => setShowEditPassword((visible) => !visible)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={showEditPassword ? "Hide password" : "Show password"}
+                >
+                  <Ionicons
+                    name={showEditPassword ? "eye-off-outline" : "eye-outline"}
+                    size={21}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              </View>
             </ScrollView>
 
             <View style={styles.modalFooter}>
@@ -1441,6 +1458,18 @@ function createStyles(
       color: colors.text,
       backgroundColor: colors.surface,
       minHeight: 50,
+    },
+    passwordInputWrap: {
+      position: "relative",
+      justifyContent: "center",
+    },
+    passwordInput: {
+      paddingRight: 52,
+    },
+    passwordToggle: {
+      position: "absolute",
+      right: spacing.md,
+      padding: spacing.xs,
     },
     modalFooter: {
       flexDirection: "row",

@@ -306,33 +306,46 @@ export default function AdminUsersScreen() {
     return (
       <View style={styles.card}>
         <View style={styles.cardMain}>
-          {item.imageUrl ? (
-            <Image source={{ uri: item.imageUrl }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initials}</Text>
+          <View style={styles.identityRow}>
+            <View style={styles.avatarWrap}>
+              {item.imageUrl ? (
+                <Image source={{ uri: item.imageUrl }} style={styles.avatarImage} />
+              ) : (
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{initials}</Text>
+                </View>
+              )}
+              <View style={[styles.statusDot, banned && styles.statusDotBanned]} />
             </View>
-          )}
 
-          <View style={styles.cardBody}>
-            <View style={styles.nameRow}>
-              <Text style={styles.name} numberOfLines={1}>
-                {item.firstName} {item.lastName}
+            <View style={styles.cardBody}>
+              <View style={styles.nameRow}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {item.firstName || item.lastName
+                    ? `${item.firstName || ""} ${item.lastName || ""}`.trim()
+                    : "Unnamed user"}
+                </Text>
+                {banned && <Badge content="Banned" variant="error" />}
+              </View>
+              <Text style={styles.email} numberOfLines={1}>
+                {email || "No email address"}
               </Text>
-              {banned && <Badge content="Banned" variant="error" />}
             </View>
-            <Text style={styles.email} numberOfLines={1}>
-              {email || "No email"}
-            </Text>
+          </View>
+
+          <View style={styles.badgeRow}>
+            <Badge content={formatRole(role)} variant={roleBadgeVariant(role)} />
             {item.username ? (
-              <Text style={styles.username}>@{item.username}</Text>
+              <View style={styles.metaChip}>
+                <Text style={styles.metaChipText}>@{item.username}</Text>
+              </View>
             ) : null}
-            <View style={styles.badgeRow}>
-              <Badge content={formatRole(role)} variant={roleBadgeVariant(role)} />
-              {item.publicMetadata?.area ? (
-                <Badge content={String(item.publicMetadata.area)} variant="outline" />
-              ) : null}
-            </View>
+            {item.publicMetadata?.area ? (
+              <View style={styles.metaChip}>
+                <Ionicons name="location-outline" size={12} color={colors.textSecondary} />
+                <Text style={styles.metaChipText}>{String(item.publicMetadata.area)}</Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
@@ -341,8 +354,8 @@ export default function AdminUsersScreen() {
             style={({ pressed }) => [styles.actionBtn, styles.actionEdit, pressed && styles.pressed]}
             onPress={() => openEditModal(item)}
           >
-            <Ionicons name="create-outline" size={18} color={colors.white} />
-            <Text style={styles.actionLabel}>Edit</Text>
+            <Ionicons name="create-outline" size={17} color={colors.primary} />
+            <Text style={styles.actionLabelEdit}>Edit</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -354,10 +367,12 @@ export default function AdminUsersScreen() {
           >
             <Ionicons
               name={banned ? "checkmark-circle-outline" : "ban-outline"}
-              size={18}
-              color={colors.white}
+              size={17}
+              color={banned ? colors.success : colors.error}
             />
-            <Text style={styles.actionLabel}>{banned ? "Unban" : "Ban"}</Text>
+            <Text style={banned ? styles.actionLabelUnban : styles.actionLabelBan}>
+            {banned ? "Unban" : "Ban"}
+            </Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -372,9 +387,9 @@ export default function AdminUsersScreen() {
             {deletingUserId === item.id ? (
               <ActivityIndicator size="small" color={colors.white} />
             ) : (
-              <Ionicons name="trash-outline" size={18} color={colors.white} />
+              <Ionicons name="trash-outline" size={17} color={colors.error} />
             )}
-            <Text style={styles.actionLabel}>Delete</Text>
+            <Text style={styles.actionLabelDelete}>Delete</Text>
           </Pressable>
         </View>
       </View>
@@ -777,9 +792,16 @@ function createStyles(
       ...cardShadow,
     },
     cardMain: {
-      flexDirection: "row",
       padding: spacing.lg,
+      paddingBottom: spacing.md,
+    },
+    identityRow: {
+      flexDirection: "row",
+      alignItems: "center",
       gap: spacing.md,
+    },
+    avatarWrap: {
+      position: "relative",
     },
     avatar: {
       width: 52,
@@ -798,6 +820,20 @@ function createStyles(
       color: colors.white,
       fontWeight: weights.bold,
       fontSize: fontSize.md,
+    },
+    statusDot: {
+      position: "absolute",
+      right: -1,
+      bottom: 1,
+      width: 13,
+      height: 13,
+      borderRadius: 7,
+      backgroundColor: colors.success,
+      borderWidth: 2,
+      borderColor: colors.background,
+    },
+    statusDotBanned: {
+      backgroundColor: colors.error,
     },
     cardBody: {
       flex: 1,
@@ -831,10 +867,27 @@ function createStyles(
       gap: spacing.xs,
       marginTop: spacing.sm,
     },
+    metaChip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 3,
+      borderRadius: borderRadius.full,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 5,
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    metaChipText: {
+      color: colors.textSecondary,
+      fontSize: fontSize.xs,
+      fontWeight: weights.medium,
+    },
     cardActions: {
       flexDirection: "row",
-      borderTopWidth: 1,
-      borderTopColor: colors.border,
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.lg,
     },
     actionBtn: {
       flex: 1,
@@ -842,25 +895,47 @@ function createStyles(
       alignItems: "center",
       justifyContent: "center",
       gap: spacing.xs,
-      paddingVertical: spacing.md,
+      minHeight: 40,
+      paddingHorizontal: spacing.sm,
+      borderRadius: borderRadius.md,
+      borderWidth: 1,
     },
     actionEdit: {
-      backgroundColor: colors.primary,
+      backgroundColor: colors.primary + "10",
+      borderColor: colors.primary + "35",
     },
     actionBan: {
-      backgroundColor: colors.error,
+      backgroundColor: colors.error + "0D",
+      borderColor: colors.error + "30",
     },
     actionUnban: {
-      backgroundColor: colors.success,
+      backgroundColor: colors.success + "12",
+      borderColor: colors.success + "35",
     },
     actionDelete: {
-      backgroundColor: "#991B1B",
+      backgroundColor: colors.error + "0D",
+      borderColor: colors.error + "30",
     },
     disabledAction: {
       opacity: 0.55,
     },
-    actionLabel: {
-      color: colors.white,
+    actionLabelEdit: {
+      color: colors.primary,
+      fontSize: fontSize.sm,
+      fontWeight: weights.semibold,
+    },
+    actionLabelBan: {
+      color: colors.error,
+      fontSize: fontSize.sm,
+      fontWeight: weights.semibold,
+    },
+    actionLabelUnban: {
+      color: colors.success,
+      fontSize: fontSize.sm,
+      fontWeight: weights.semibold,
+    },
+    actionLabelDelete: {
+      color: colors.error,
       fontSize: fontSize.sm,
       fontWeight: weights.semibold,
     },

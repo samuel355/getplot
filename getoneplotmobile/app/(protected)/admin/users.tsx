@@ -108,6 +108,8 @@ export default function AdminUsersScreen() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const listRef = useRef<FlatList<ClerkUser>>(null);
   const refreshInFlight = useRef(false);
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
 
   const applyUsersFromApi = useCallback(async (token: string) => {
     const payload = await fetchAdminUsers(token);
@@ -133,7 +135,7 @@ export default function AdminUsersScreen() {
         }
       }
 
-      const token = await getToken({ skipCache: true });
+      const token = await getTokenRef.current({ skipCache: true });
       if (!token) throw new Error("Not authenticated. Sign in again.");
       await applyUsersFromApi(token);
     } catch (err: unknown) {
@@ -147,7 +149,7 @@ export default function AdminUsersScreen() {
     } finally {
       setLoading(false);
     }
-  }, [getToken, applyUsersFromApi]);
+  }, [applyUsersFromApi]);
 
   /** Full reload from API — used by refresh button and pull-to-refresh */
   const handleRefresh = useCallback(async () => {
@@ -158,7 +160,7 @@ export default function AdminUsersScreen() {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
 
     try {
-      const token = await getToken({ skipCache: true });
+      const token = await getTokenRef.current({ skipCache: true });
       if (!token) throw new Error("Not authenticated. Sign in again.");
       await applyUsersFromApi(token);
     } catch (err: unknown) {
@@ -173,7 +175,7 @@ export default function AdminUsersScreen() {
       refreshInFlight.current = false;
       setRefreshing(false);
     }
-  }, [getToken, applyUsersFromApi]);
+  }, [applyUsersFromApi]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -216,7 +218,7 @@ export default function AdminUsersScreen() {
     if (!selectedUser || !newRole) return;
     setSaving(true);
     try {
-      const token = await getToken();
+      const token = await getTokenRef.current();
       const body: { userId: string; newRole: string; area?: string } = {
         userId: selectedUser.id,
         newRole,
@@ -254,7 +256,7 @@ export default function AdminUsersScreen() {
 
   const toggleBan = async (u: ClerkUser) => {
     try {
-      const token = await getToken();
+      const token = await getTokenRef.current();
       const banned = !!u.publicMetadata?.banned;
       await updateAdminUser(token, { userId: u.id, banned: !banned });
       handleRefresh();

@@ -102,7 +102,16 @@ export async function fetchAdminUsers(token: string | null) {
 
 export async function updateAdminUser(
   token: string | null,
-  body: { userId: string; newRole?: string; area?: string; banned?: boolean },
+  body: {
+    userId: string;
+    firstName?: string;
+    lastName?: string;
+    username?: string;
+    password?: string;
+    newRole?: string;
+    area?: string;
+    banned?: boolean;
+  },
 ) {
   return adminFetch("/api/admin/update-user", {
     method: "POST",

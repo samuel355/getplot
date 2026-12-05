@@ -101,14 +101,20 @@ export async function handleUpdateUser(request) {
   }
 
   const body = await request.json();
-  const { userId, newRole, area, banned } = body;
+  const { userId, firstName, lastName, username, password, newRole, area, banned } = body;
 
-  if (!userId || (newRole === undefined && banned === undefined)) {
-    return json({ error: "User ID and either role or banned flag are required" }, 400);
+  if (
+    !userId ||
+    [firstName, lastName, username, password, newRole, banned].every((value) => value === undefined)
+  ) {
+    return json({ error: "User ID and at least one field are required" }, 400);
   }
 
   if ((newRole === "chief" || newRole === "chief_asst") && !area) {
     return json({ error: "Area is required for chief roles" }, 400);
+  }
+  if (password !== undefined && password.length < 8) {
+    return json({ error: "Password must be at least 8 characters" }, 400);
   }
 
   const finalArea = newRole === "chief" || newRole === "chief_asst" ? area : "";
@@ -119,7 +125,13 @@ export async function handleUpdateUser(request) {
   if (newRole !== undefined) publicMetadata.area = finalArea;
   if (banned !== undefined) publicMetadata.banned = banned;
 
-  const updated = await getClerkClient().users.updateUser(userId, { publicMetadata });
+  const updates = { publicMetadata };
+  if (firstName !== undefined) updates.firstName = firstName.trim();
+  if (lastName !== undefined) updates.lastName = lastName.trim();
+  if (username !== undefined) updates.username = username.trim().toLowerCase();
+  if (password !== undefined) updates.password = password;
+
+  const updated = await getClerkClient().users.updateUser(userId, updates);
   return json(updated, 200);
 }
 

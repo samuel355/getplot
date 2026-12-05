@@ -103,9 +103,14 @@ export default function AdminUsersScreen() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [actionMenuUser, setActionMenuUser] = useState<ClerkUser | null>(null);
+  const [viewUser, setViewUser] = useState<ClerkUser | null>(null);
   const [selectedUser, setSelectedUser] = useState<ClerkUser | null>(null);
   const [newRole, setNewRole] = useState("");
   const [area, setArea] = useState("");
+  const [editFirstName, setEditFirstName] = useState("");
+  const [editLastName, setEditLastName] = useState("");
+  const [editUsername, setEditUsername] = useState("");
+  const [editPassword, setEditPassword] = useState("");
 
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const listRef = useRef<FlatList<ClerkUser>>(null);
@@ -212,6 +217,10 @@ export default function AdminUsersScreen() {
   const openEditModal = (user: ClerkUser) => {
     setActionMenuUser(null);
     setSelectedUser(user);
+    setEditFirstName(user.firstName || "");
+    setEditLastName(user.lastName || "");
+    setEditUsername(user.username || "");
+    setEditPassword("");
     setNewRole(user.publicMetadata?.role || "member");
     setArea((user.publicMetadata?.area as string) || "");
     setModalOpen(true);
@@ -222,13 +231,25 @@ export default function AdminUsersScreen() {
     setSaving(true);
     try {
       const token = await getTokenRef.current();
-      const body: { userId: string; newRole: string; area?: string } = {
+      const body: {
+        userId: string;
+        firstName?: string;
+        lastName?: string;
+        username?: string;
+        password?: string;
+        newRole: string;
+        area?: string;
+      } = {
         userId: selectedUser.id,
+        firstName: editFirstName,
+        lastName: editLastName,
+        username: editUsername,
         newRole,
       };
+      if (editPassword.trim()) body.password = editPassword;
       if ((newRole === "chief" || newRole === "chief_asst") && area) body.area = area;
       await updateAdminUser(token, body);
-      Alert.alert("Success", "User role updated");
+      Alert.alert("Success", "User details updated");
       setModalOpen(false);
       handleRefresh();
     } catch (err: unknown) {
@@ -240,6 +261,7 @@ export default function AdminUsersScreen() {
   };
 
   const confirmToggleBan = (u: ClerkUser) => {
+    setActionMenuUser(null);
     const banned = !!u.publicMetadata?.banned;
     Alert.alert(
       banned ? "Unban user" : "Ban user",
@@ -335,6 +357,23 @@ export default function AdminUsersScreen() {
                   {email || "No email address"}
                 </Text>
               </View>
+
+              <Pressable
+                style={styles.menuItem}
+                onPress={() => {
+                  setViewUser(actionMenuUser);
+                  setActionMenuUser(null);
+                }}
+              >
+                <View style={[styles.menuIcon, styles.menuIconView]}>
+                  <Ionicons name="eye-outline" size={19} color={colors.accentBlue} />
+                </View>
+                <View style={styles.menuItemCopy}>
+                  <Text style={styles.menuItemTitle}>View user</Text>
+                  <Text style={styles.menuItemSubtitle}>See account details</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </Pressable>
 
               <Pressable
                 style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
@@ -582,6 +621,65 @@ export default function AdminUsersScreen() {
         </View>
       ) : null}
 
+      <Modal
+        visible={!!viewUser}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setViewUser(null)}
+      >
+        <SafeAreaView style={styles.modalSafe} edges={["top", "bottom"]}>
+          <View style={styles.modalHeader}>
+            <View>
+              <Text style={styles.modalTitle}>User details</Text>
+              <Text style={styles.modalSubtitle}>Account overview</Text>
+            </View>
+            <Pressable onPress={() => setViewUser(null)} hitSlop={12}>
+              <Ionicons name="close" size={28} color={colors.text} />
+            </Pressable>
+          </View>
+          {viewUser ? (
+            <ScrollView contentContainerStyle={styles.viewUserContent}>
+              <View style={styles.viewUserHero}>
+                <View style={styles.actionMenuAvatar}>
+                  <Text style={styles.actionMenuAvatarText}>
+                    {`${viewUser.firstName?.[0] || ""}${viewUser.lastName?.[0] || ""}`
+                      .toUpperCase() || "?"}
+                  </Text>
+                </View>
+                <Text style={styles.viewUserName}>
+                  {`${viewUser.firstName || ""} ${viewUser.lastName || ""}`.trim() || "Unnamed user"}
+                </Text>
+                <Text style={styles.viewUserEmail}>{userEmail(viewUser) || "No email address"}</Text>
+              </View>
+              <View style={styles.detailGroup}>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Username</Text>
+                  <Text style={styles.detailValue}>{viewUser.username ? `@${viewUser.username}` : "Not set"}</Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Role</Text>
+                  <Text style={styles.detailValue}>{formatRole(viewUser.publicMetadata?.role || "member")}</Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Area</Text>
+                  <Text style={styles.detailValue}>{viewUser.publicMetadata?.area || "Not assigned"}</Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Status</Text>
+                  <Text style={[styles.detailValue, { color: viewUser.publicMetadata?.banned ? colors.error : colors.success }]}>
+                    {viewUser.publicMetadata?.banned ? "Banned" : "Active"}
+                  </Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>User ID</Text>
+                  <Text style={styles.detailValue} numberOfLines={1}>{viewUser.id}</Text>
+                </View>
+              </View>
+            </ScrollView>
+          ) : null}
+        </SafeAreaView>
+      </Modal>
+
       <Modal visible={modalOpen} animationType="slide" presentationStyle="pageSheet">
         <SafeAreaView style={styles.modalSafe} edges={["top", "bottom"]}>
           <KeyboardAvoidingView
@@ -605,6 +703,34 @@ export default function AdminUsersScreen() {
               contentContainerStyle={styles.modalScrollContent}
               keyboardShouldPersistTaps="handled"
             >
+              <Text style={styles.fieldLabel}>Personal details</Text>
+              <TextInput
+                value={editFirstName}
+                onChangeText={setEditFirstName}
+                placeholder="First name"
+                placeholderTextColor={colors.textMuted}
+                style={styles.areaInput}
+                autoCapitalize="words"
+              />
+              <TextInput
+                value={editLastName}
+                onChangeText={setEditLastName}
+                placeholder="Last name"
+                placeholderTextColor={colors.textMuted}
+                style={styles.areaInput}
+                autoCapitalize="words"
+              />
+              <TextInput
+                value={editUsername}
+                onChangeText={setEditUsername}
+                placeholder="Username"
+                placeholderTextColor={colors.textMuted}
+                style={styles.areaInput}
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="username"
+              />
+
               <Text style={styles.fieldLabel}>Role</Text>
               <View style={styles.roleGrid}>
                 {ROLES.map((r) => {
@@ -637,6 +763,18 @@ export default function AdminUsersScreen() {
                   />
                 </>
               )}
+
+              <Text style={styles.fieldLabel}>Password</Text>
+              <TextInput
+                value={editPassword}
+                onChangeText={setEditPassword}
+                placeholder="Leave blank to keep current password"
+                placeholderTextColor={colors.textMuted}
+                style={styles.areaInput}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
             </ScrollView>
 
             <View style={styles.modalFooter}>
@@ -1080,6 +1218,9 @@ function createStyles(
     menuIconEdit: {
       backgroundColor: colors.primary + "12",
     },
+    menuIconView: {
+      backgroundColor: colors.accentBlue + "12",
+    },
     menuIconBan: {
       backgroundColor: colors.error + "10",
     },
@@ -1102,6 +1243,52 @@ function createStyles(
       color: colors.textMuted,
       fontSize: fontSize.xs,
       marginTop: 3,
+    },
+    viewUserContent: {
+      padding: spacing.lg,
+      gap: spacing.lg,
+    },
+    viewUserHero: {
+      alignItems: "center",
+      paddingVertical: spacing.lg,
+    },
+    viewUserName: {
+      color: colors.text,
+      fontSize: fontSize.xl,
+      fontWeight: weights.bold,
+      marginTop: spacing.md,
+    },
+    viewUserEmail: {
+      color: colors.textMuted,
+      fontSize: fontSize.sm,
+      marginTop: spacing.xs,
+    },
+    detailGroup: {
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.xl,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: spacing.lg,
+    },
+    detailRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      gap: spacing.md,
+      paddingVertical: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    detailLabel: {
+      color: colors.textMuted,
+      fontSize: fontSize.sm,
+    },
+    detailValue: {
+      flex: 1,
+      color: colors.text,
+      fontSize: fontSize.sm,
+      fontWeight: weights.semibold,
+      textAlign: "right",
     },
     pressed: {
       opacity: 0.85,

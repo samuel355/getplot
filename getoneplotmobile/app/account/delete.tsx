@@ -31,7 +31,15 @@ export default function DeleteAccountScreen() {
         throw new Error("Your account is not loaded. Please try again.");
       }
       await deleteCurrentAccount(getToken);
-      await signOut();
+      try {
+        await signOut();
+      } catch (signOutError) {
+        // Deleting the Clerk user can invalidate the session before the client signs out.
+        console.warn(
+          "[AccountDeletion] Account deleted, but local session cleanup failed:",
+          signOutError,
+        );
+      }
       router.replace("/(tabs)");
     } catch (error) {
       Alert.alert(

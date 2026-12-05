@@ -102,6 +102,7 @@ export default function AdminUsersScreen() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
+  const [actionMenuUser, setActionMenuUser] = useState<ClerkUser | null>(null);
   const [selectedUser, setSelectedUser] = useState<ClerkUser | null>(null);
   const [newRole, setNewRole] = useState("");
   const [area, setArea] = useState("");
@@ -209,6 +210,7 @@ export default function AdminUsersScreen() {
   }, [users]);
 
   const openEditModal = (user: ClerkUser) => {
+    setActionMenuUser(null);
     setSelectedUser(user);
     setNewRole(user.publicMetadata?.role || "member");
     setArea((user.publicMetadata?.area as string) || "");
@@ -267,6 +269,7 @@ export default function AdminUsersScreen() {
   };
 
   const confirmDelete = (u: ClerkUser) => {
+    setActionMenuUser(null);
     Alert.alert(
       "Delete user permanently?",
       `This will permanently delete ${u.firstName || u.username || "this user"} and cannot be undone.`,
@@ -306,30 +309,42 @@ export default function AdminUsersScreen() {
     return (
       <View style={styles.card}>
         <View style={styles.cardMain}>
-          <View style={styles.identityRow}>
-            <View style={styles.avatarWrap}>
-              {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} style={styles.avatarImage} />
-              ) : (
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{initials}</Text>
-                </View>
-              )}
-              <View style={[styles.statusDot, banned && styles.statusDotBanned]} />
-            </View>
-
-            <View style={styles.cardBody}>
-              <View style={styles.nameRow}>
-                <Text style={styles.name} numberOfLines={1}>
-                  {item.firstName || item.lastName
-                    ? `${item.firstName || ""} ${item.lastName || ""}`.trim()
-                    : "Unnamed user"}
-                </Text>
-                {banned && <Badge content="Banned" variant="error" />}
+          <View style={styles.cardHeader}>
+            <View style={styles.identityRow}>
+              <View style={styles.avatarWrap}>
+                {item.imageUrl ? (
+                  <Image source={{ uri: item.imageUrl }} style={styles.avatarImage} />
+                ) : (
+                  <View style={styles.avatar}>
+                    <Text style={styles.avatarText}>{initials}</Text>
+                  </View>
+                )}
+                <View style={[styles.statusDot, banned && styles.statusDotBanned]} />
               </View>
-              <Text style={styles.email} numberOfLines={1}>
-                {email || "No email address"}
-              </Text>
+
+              <View style={styles.cardBody}>
+                <View style={styles.nameRow}>
+                  <Text style={styles.name} numberOfLines={1}>
+                    {item.firstName || item.lastName
+                      ? `${item.firstName || ""} ${item.lastName || ""}`.trim()
+                      : "Unnamed user"}
+                  </Text>
+                  {banned && <Badge content="Banned" variant="error" />}
+                </View>
+                <Text style={styles.email} numberOfLines={1}>
+                  {email || "No email address"}
+                </Text>
+              </View>
+
+              <Pressable
+                style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}
+                onPress={() => setActionMenuUser(item)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Actions for ${item.firstName || item.username || "user"}`}
+              >
+                <Ionicons name="ellipsis-horizontal" size={21} color={colors.textSecondary} />
+              </Pressable>
             </View>
           </View>
 
@@ -347,50 +362,6 @@ export default function AdminUsersScreen() {
               </View>
             ) : null}
           </View>
-        </View>
-
-        <View style={styles.cardActions}>
-          <Pressable
-            style={({ pressed }) => [styles.actionBtn, styles.actionEdit, pressed && styles.pressed]}
-            onPress={() => openEditModal(item)}
-          >
-            <Ionicons name="create-outline" size={17} color={colors.primary} />
-            <Text style={styles.actionLabelEdit}>Edit</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.actionBtn,
-              banned ? styles.actionUnban : styles.actionBan,
-              pressed && styles.pressed,
-            ]}
-            onPress={() => confirmToggleBan(item)}
-          >
-            <Ionicons
-              name={banned ? "checkmark-circle-outline" : "ban-outline"}
-              size={17}
-              color={banned ? colors.success : colors.error}
-            />
-            <Text style={banned ? styles.actionLabelUnban : styles.actionLabelBan}>
-            {banned ? "Unban" : "Ban"}
-            </Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [
-              styles.actionBtn,
-              styles.actionDelete,
-              pressed && styles.pressed,
-              deletingUserId === item.id && styles.disabledAction,
-            ]}
-            onPress={() => confirmDelete(item)}
-            disabled={deletingUserId !== null}
-          >
-            {deletingUserId === item.id ? (
-              <ActivityIndicator size="small" color={colors.white} />
-            ) : (
-              <Ionicons name="trash-outline" size={17} color={colors.error} />
-            )}
-            <Text style={styles.actionLabelDelete}>Delete</Text>
-          </Pressable>
         </View>
       </View>
     );
@@ -512,6 +483,96 @@ export default function AdminUsersScreen() {
           </View>
         }
       />
+
+      <Modal
+        visible={!!actionMenuUser}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActionMenuUser(null)}
+      >
+        <Pressable
+          style={styles.actionMenuBackdrop}
+          onPress={() => setActionMenuUser(null)}
+        >
+          <Pressable style={styles.actionMenu} onPress={(event) => event.stopPropagation()}>
+            <View style={styles.actionMenuHeader}>
+              <View style={styles.actionMenuAvatar}>
+                <Text style={styles.actionMenuAvatarText}>
+                  {`${actionMenuUser?.firstName?.[0] || ""}${actionMenuUser?.lastName?.[0] || ""}`
+                    .toUpperCase() || "?"}
+                </Text>
+              </View>
+              <View style={styles.actionMenuCopy}>
+                <Text style={styles.actionMenuTitle}>
+                  {actionMenuUser?.firstName || actionMenuUser?.username || "User actions"}
+                </Text>
+                <Text style={styles.actionMenuSubtitle}>Manage this account</Text>
+              </View>
+              <Pressable onPress={() => setActionMenuUser(null)} hitSlop={10}>
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </Pressable>
+            </View>
+
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => actionMenuUser && openEditModal(actionMenuUser)}
+            >
+              <View style={[styles.menuIcon, styles.menuIconEdit]}>
+                <Ionicons name="create-outline" size={19} color={colors.primary} />
+              </View>
+              <View style={styles.menuItemCopy}>
+                <Text style={styles.menuItemTitle}>Edit role</Text>
+                <Text style={styles.menuItemSubtitle}>Change access permissions</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
+
+            {actionMenuUser ? (
+              <Pressable
+                style={styles.menuItem}
+                onPress={() => confirmToggleBan(actionMenuUser)}
+              >
+                <View style={[styles.menuIcon, actionMenuUser.publicMetadata?.banned ? styles.menuIconUnban : styles.menuIconBan]}>
+                  <Ionicons
+                    name={actionMenuUser.publicMetadata?.banned ? "checkmark-circle-outline" : "ban-outline"}
+                    size={19}
+                    color={actionMenuUser.publicMetadata?.banned ? colors.success : colors.error}
+                  />
+                </View>
+                <View style={styles.menuItemCopy}>
+                  <Text style={styles.menuItemTitle}>
+                    {actionMenuUser.publicMetadata?.banned ? "Unban user" : "Ban user"}
+                  </Text>
+                  <Text style={styles.menuItemSubtitle}>
+                    {actionMenuUser.publicMetadata?.banned
+                      ? "Restore account access"
+                      : "Block account access"}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </Pressable>
+            ) : null}
+
+            <Pressable
+              style={styles.menuItem}
+              onPress={() => actionMenuUser && confirmDelete(actionMenuUser)}
+            >
+              <View style={[styles.menuIcon, styles.menuIconDelete]}>
+                {deletingUserId === actionMenuUser?.id ? (
+                  <ActivityIndicator size="small" color={colors.error} />
+                ) : (
+                  <Ionicons name="trash-outline" size={19} color={colors.error} />
+                )}
+              </View>
+              <View style={styles.menuItemCopy}>
+                <Text style={[styles.menuItemTitle, { color: colors.error }]}>Delete user</Text>
+                <Text style={styles.menuItemSubtitle}>Permanently remove this account</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {refreshing ? (
         <View style={styles.refreshOverlay} pointerEvents="box-none">
@@ -795,10 +856,23 @@ function createStyles(
       padding: spacing.lg,
       paddingBottom: spacing.md,
     },
+    cardHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
     identityRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: spacing.md,
+      flex: 1,
+    },
+    moreButton: {
+      width: 36,
+      height: 36,
+      borderRadius: borderRadius.full,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.surfaceAlt,
     },
     avatarWrap: {
       position: "relative",
@@ -938,6 +1012,96 @@ function createStyles(
       color: colors.error,
       fontSize: fontSize.sm,
       fontWeight: weights.semibold,
+    },
+    actionMenuBackdrop: {
+      flex: 1,
+      justifyContent: "flex-end",
+      backgroundColor: "rgba(2, 6, 23, 0.48)",
+      padding: spacing.lg,
+    },
+    actionMenu: {
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.xl,
+      padding: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      ...cardShadow,
+    },
+    actionMenuHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: spacing.sm,
+      paddingBottom: spacing.md,
+      marginBottom: spacing.xs,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    actionMenuAvatar: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.primary,
+    },
+    actionMenuAvatarText: {
+      color: colors.white,
+      fontSize: fontSize.sm,
+      fontWeight: weights.bold,
+    },
+    actionMenuCopy: {
+      flex: 1,
+      marginLeft: spacing.sm,
+    },
+    actionMenuTitle: {
+      color: colors.text,
+      fontSize: fontSize.md,
+      fontWeight: weights.bold,
+    },
+    actionMenuSubtitle: {
+      color: colors.textMuted,
+      fontSize: fontSize.xs,
+      marginTop: 2,
+    },
+    menuItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      minHeight: 66,
+      paddingHorizontal: spacing.sm,
+      borderRadius: borderRadius.lg,
+    },
+    menuIcon: {
+      width: 38,
+      height: 38,
+      borderRadius: borderRadius.md,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    menuIconEdit: {
+      backgroundColor: colors.primary + "12",
+    },
+    menuIconBan: {
+      backgroundColor: colors.error + "10",
+    },
+    menuIconUnban: {
+      backgroundColor: colors.success + "12",
+    },
+    menuIconDelete: {
+      backgroundColor: colors.error + "10",
+    },
+    menuItemCopy: {
+      flex: 1,
+      marginLeft: spacing.md,
+    },
+    menuItemTitle: {
+      color: colors.text,
+      fontSize: fontSize.sm,
+      fontWeight: weights.semibold,
+    },
+    menuItemSubtitle: {
+      color: colors.textMuted,
+      fontSize: fontSize.xs,
+      marginTop: 3,
     },
     pressed: {
       opacity: 0.85,

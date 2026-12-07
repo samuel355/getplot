@@ -33,7 +33,7 @@
   "submit": {
     "production": {
       "android": {
-        "track": "internal"
+        "track": "production"
       },
       "ios": {
         "ascAppId": "6789732741"

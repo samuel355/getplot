@@ -27,7 +27,7 @@ import { Loading } from "../../src/components/ui/Loading";
 
 const { width } = Dimensions.get("window");
 
-const PRIVACY_POLICY_URL = "https://getoneplot.com/privacy";
+const PRIVACY_POLICY_URL = "https://www.getoneplot.com/privacy";
 const TERMS_URL = "https://getoneplot.com/terms";
 
 type ActionRowProps = {
